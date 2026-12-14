@@ -1,0 +1,39 @@
+vlan 10 enable name VLAN10
+vlan 20 enable name VLAN20
+vlan 30 enable name VLAN30
+vlan 40 enable name VLAN40
+vlan 50 enable name VLAN50
+
+ip interface "VLAN10" address 192.168.10.254 mask 255.255.255.0 vlan 10
+ip interface "VLAN20" address 192.168.20.254 mask 255.255.255.0 vlan 20
+ip interface "VLAN30" address 192.168.30.254 mask 255.255.255.0 vlan 30
+ip interface "VLAN40" address 192.168.40.254 mask 255.255.255.0 vlan 40
+ip interface "VLAN50" address 192.168.50.254 mask 255.255.255.0 vlan 50
+
+ip helper per-vlan only
+ip helper address 192.168.10.1 vlan 20
+ip helper address 192.168.10.1 vlan 30
+ip helper address 192.168.10.1 vlan 40
+ip helper address 192.168.10.1 vlan 50
+
+vlan 10 port default 1/1
+vlan 10 port default 1/2
+vlan 20 port default 1/5
+vlan 20 port default 1/6
+vlan 30 port default 1/19
+
+interfaces 1/3 admin down
+interfaces 1/4 admin down
+interfaces 1/47 admin down
+interfaces 1/48 admin down
+
+write memory
+copy working certified
+
+show running-directory
+show vlan
+show vlan port
+show vlan 10
+show ip interface
+show ip helper
+show interfaces status
