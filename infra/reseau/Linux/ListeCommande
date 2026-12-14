@@ -1,0 +1,19 @@
+# Configuration Apache
+
+	## Installation de apache
+sudo dnf install httpd httpd-tools -y
+
+	## Activer le service httpd
+sudo systemctl enable httpd
+
+	## Autorisation des trafique par le firewall
+sudo firewall-cmd --permanent --zone=public --add-service=http
+sudo firewall-cmd --permanent --zone=public --add-service=https
+sudo firewall-cmd --reload
+sudo firewall-cmd --list-all
+
+###################
+
+Pour l'instant, sans dns ni configuration suplémentaire. En indiquant dans le navigateur, l'ip de la machine linux.
+Il montrera le fichier par default donné avec apache dans le fichier /var/www/html. Il faudra donc le modifier pour y mettre l'application final
+pour qu'il soit accessible a partir du serveur apache.
