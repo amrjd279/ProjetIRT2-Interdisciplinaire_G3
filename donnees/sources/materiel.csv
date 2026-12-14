@@ -1,0 +1,40 @@
+id_materiel;type;code_departement;emplacement;usage;id_employe;connecte_reseau
+GUI-FIX-01;poste fixe;GUI;Guichet;individuel;EMP-001;oui
+GUI-FIX-02;poste fixe;GUI;Guichet;individuel;EMP-002;oui
+GUI-PAR-01;poste fixe partagé;GUI;Guichet;partage;;oui
+GUI-POR-01;portable;GUI;Guichet;individuel;EMP-003;oui
+GUI-IMP-01;imprimante réseau;GUI;Guichet;partage;;oui
+RES-FIX-01;poste fixe;RES;Réserve;individuel;EMP-006;oui
+RES-PAR-01;poste fixe partagé;RES;Réserve;partage;;oui
+RES-PAR-02;poste fixe partagé;RES;Réserve;partage;;oui
+RES-POR-01;portable;RES;Réserve;individuel;EMP-007;oui
+RES-IMP-01;imprimante réseau;RES;Réserve;partage;;oui
+TEC-FIX-01;poste fixe;TEC;Assistance technique;individuel;EMP-013;oui
+TEC-FIX-02;poste fixe;TEC;Assistance technique;individuel;EMP-014;oui
+TEC-POR-01;portable;TEC;Assistance technique;individuel;EMP-015;oui
+TEC-POR-02;portable;TEC;Assistance technique;individuel;EMP-016;oui
+GUI-FIX-03;poste fixe;GUI;Guichet;individuel;EMP-004;oui
+RES-POR-02;portable;RES;Réserve;individuel;EMP-008;oui
+TEC-PAR-01;poste fixe partagé;TEC;Assistance technique;partage;;oui
+GUI-FIX-04;poste fixe;GUI;Guichet;individuel;EMP-005;oui
+RES-IMP-02;imprimante réseau;RES;Réserve;partage;;oui
+TEC-FIX-03;poste fixe;TEC;Assistance technique;individuel;EMP-017;oui
+GUI-POR-02;portable;GUI;Guichet;individuel;EMP-018;oui
+RES-PAR-03;poste fixe partagé;RES;Réserve;partage;;oui
+TEC-FIX-04;poste fixe;TEC;Assistance technique;individuel;EMP-020;oui
+GUI-IMP-02;imprimante réseau;GUI;Guichet;partage;;oui
+RES-FIX-02;poste fixe;RES;Réserve;individuel;EMP-009;oui
+TEC-POR-03;portable;TEC;Assistance technique;individuel;EMP-023;oui
+GUI-PAR-02;poste fixe partagé;GUI;Guichet;partage;;oui
+RES-FIX-03;poste fixe;RES;Réserve;individuel;EMP-010;oui
+TEC-IMP-01;imprimante réseau;TEC;Assistance technique;partage;;oui
+GUI-FIX-05;poste fixe;GUI;Guichet;individuel;EMP-021;oui
+RES-POR-03;portable;RES;Réserve;individuel;EMP-011;oui
+TEC-PAR-02;poste fixe partagé;TEC;Assistance technique;partage;;oui
+GUI-FIX-06;poste fixe;GUI;Guichet;individuel;EMP-024;oui
+RES-IMP-03;imprimante réseau;RES;Réserve;partage;;oui
+TEC-FIX-05;poste fixe;TEC;Assistance technique;individuel;EMP-026;oui
+GUI-POR-03;portable;GUI;Guichet;individuel;EMP-027;oui
+RES-PAR-04;poste fixe partagé;RES;Réserve;partage;;oui
+TEC-FIX-06;poste fixe;TEC;Assistance technique;individuel;EMP-029;oui
+GUI-IMP-03;imprimante réseau;GUI;Guichet;partage;;oui
