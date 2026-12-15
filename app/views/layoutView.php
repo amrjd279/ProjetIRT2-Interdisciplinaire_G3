@@ -78,7 +78,6 @@
                         <a href="index.php?page=commande"
                            class="<?= $page === "commande" ? "active" : "" ?>">
                             Mes commandes
-                            Ma commande
                         </a>
                     </li>
 

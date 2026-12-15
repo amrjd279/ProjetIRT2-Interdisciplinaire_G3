@@ -271,4 +271,3 @@
 </section>
 
 <?php endif; ?>
-<p>Bienvenue dans votre espace client.</p>

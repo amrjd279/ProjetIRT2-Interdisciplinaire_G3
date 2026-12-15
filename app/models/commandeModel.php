@@ -113,3 +113,130 @@ function recupererDernieresCommandes(
 
     return $requete->fetchAll(PDO::FETCH_ASSOC);
 }
+// Construction d'une ligne de demande
+function construireLigneDemande(
+    array $composant,
+    int $quantite,
+    string $typeDemande
+): array
+{
+    if (
+        $quantite <= 0 ||
+        $quantite > 2147483647 ||
+        !in_array($typeDemande, ["STANDARD", "REMPLACEMENT"], true)
+    ) {
+
+        throw new InvalidArgumentException(
+            "Les données de la ligne sont invalides."
+        );
+
+    }
+
+    return [
+        "id_composant" => $composant["id_composant"],
+        "reference_composant" => $composant["reference"],
+        "libelle_composant" => $composant["libelle"],
+        "quantite" => $quantite,
+        "type_demande" => $typeDemande
+    ];
+}
+// Construction des lignes selon le type de remplacement
+function construireLignesDemande(
+    array $composant,
+    int $quantite,
+    string $typeRemplacement = ""
+): array
+{
+    $lignes = [];
+
+    $quantiteDisponible = max(
+        0,
+        (int) $composant["quantite_disponible"]
+    );
+
+
+    // Vérification de la quantité demandée
+    if ($quantite <= 0 || $quantite > 2147483647) {
+
+        throw new InvalidArgumentException(
+            "La quantité demandée est invalide."
+        );
+
+    }
+
+
+    // Commande standard
+    if ($typeRemplacement === "") {
+
+        if ($quantite > $quantiteDisponible) {
+
+            throw new InvalidArgumentException(
+                "Le stock disponible est insuffisant."
+            );
+
+        }
+
+        $lignes[] = construireLigneDemande(
+            $composant,
+            $quantite,
+            "STANDARD"
+        );
+
+    }
+
+
+    // Remplacement total
+    elseif (
+        $typeRemplacement === "TOTAL" &&
+        $quantite > $quantiteDisponible
+    ) {
+
+        $lignes[] = construireLigneDemande(
+            $composant,
+            $quantite,
+            "REMPLACEMENT"
+        );
+
+    }
+
+
+    // Remplacement partiel
+    elseif (
+        $typeRemplacement === "PARTIEL" &&
+        $quantiteDisponible > 0 &&
+        $quantite > $quantiteDisponible
+    ) {
+
+        $quantiteManquante =
+            $quantite - $quantiteDisponible;
+
+
+        // Ligne correspondant au stock disponible
+        $lignes[] = construireLigneDemande(
+            $composant,
+            $quantiteDisponible,
+            "STANDARD"
+        );
+
+
+        // Ligne correspondant au stock manquant
+        $lignes[] = construireLigneDemande(
+            $composant,
+            $quantiteManquante,
+            "REMPLACEMENT"
+        );
+
+    }
+
+
+    // Demande invalide
+    else {
+
+        throw new InvalidArgumentException(
+            "Le type de remplacement est invalide ou incompatible avec le stock."
+        );
+
+    }
+
+    return $lignes;
+}
