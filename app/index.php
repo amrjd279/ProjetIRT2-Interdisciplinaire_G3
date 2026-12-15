@@ -1,8 +1,11 @@
-
 <?php
 
 // Démarrage de la session
 session_start();
+
+
+// Fuseau horaire (dates des bons de commande)
+date_default_timezone_set("Europe/Brussels");
 
 
 // Connexion à la base de données
@@ -14,6 +17,7 @@ $routes = [
     "accueil"    => "accueilController.php",
     "catalogue"  => "catalogueController.php",
     "commande"   => "commandeController.php",
+    "bon"        => "bonController.php",
     "historique" => "historiqueController.php",
     "login"      => "authController.php",
     "logout"     => "authController.php"
