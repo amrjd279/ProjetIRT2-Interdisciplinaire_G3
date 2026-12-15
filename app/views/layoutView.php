@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -78,7 +77,13 @@
                         <a href="index.php?page=commande"
                            class="<?= $page === "commande" ? "active" : "" ?>">
                             Mes commandes
-                            Ma commande
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="index.php?page=bon"
+                           class="<?= $page === "bon" ? "active" : "" ?>">
+                            Bons de commande
                         </a>
                     </li>
 
