@@ -24,3 +24,22 @@ function rechercherUtilisateurParEmail(PDO $pdo, string $email): ?array
 
     return $utilisateur !== false ? $utilisateur : null;
 }
+
+// Recherche d'un groupe par son identifiant
+function rechercherGroupeParId(PDO $pdo, int $idGroupe): ?array
+{
+    $sql = "SELECT id_groupe,
+                   nom_groupe
+            FROM groupes
+            WHERE id_groupe = :id_groupe";
+
+    $requete = $pdo->prepare($sql);
+
+    $requete->execute([
+        "id_groupe" => $idGroupe
+    ]);
+
+    $groupe = $requete->fetch(PDO::FETCH_ASSOC);
+
+    return $groupe !== false ? $groupe : null;
+}

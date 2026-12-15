@@ -406,3 +406,295 @@ body {
 .logout-button:hover {
     background-color: var(--color-hover);
 }
+
+/* ========================================
+   TABLEAU DE BORD - STATISTIQUES
+   ======================================== */
+
+.statistiques {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+
+    margin: 25px 0;
+}
+
+.statistique {
+    padding: 20px;
+
+    background-color: var(--color-white);
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.statistique h3 {
+    margin-bottom: 12px;
+
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.statistique p {
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* ========================================
+   TABLEAU DE BORD - SECTIONS
+   ======================================== */
+
+.commandes-en-cours,
+.dernieres-commandes {
+    margin-bottom: 25px;
+    padding: 25px;
+
+    background-color: var(--color-white);
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+
+    overflow-x: auto;
+}
+
+.commandes-en-cours h3,
+.dernieres-commandes h3 {
+    margin-bottom: 15px;
+
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.commandes-en-cours p,
+.dernieres-commandes p {
+    margin-bottom: 15px;
+}
+
+/* ========================================
+   TABLEAUX DES COMMANDES
+   ======================================== */
+
+.table-commandes {
+    width: 100%;
+    margin: 20px 0;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+    text-align: left;
+}
+
+.table-commandes th {
+    padding: 14px 15px;
+
+    background-color: #f1f5f9;
+    color: var(--color-text);
+
+    font-weight: 600;
+    white-space: nowrap;
+
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table-commandes td {
+    padding: 14px 15px;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    vertical-align: middle;
+}
+
+.table-commandes tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.table-commandes tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* ========================================
+   STATUTS DES COMMANDES
+   ======================================== */
+
+.statut {
+    display: inline-block;
+    padding: 6px 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-radius: 5px;
+
+    white-space: nowrap;
+}
+
+/* En attente du magasinier */
+
+.statut-attente-magasinier {
+    background-color: #fff7ed;
+    color: #c2410c;
+}
+
+/* En attente du client */
+
+.statut-attente-client {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* Commande acceptée */
+
+.statut-acceptee {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+/* Commande refusée */
+
+.statut-refusee {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Commande réceptionnée */
+
+.statut-receptionnee {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* Statut inconnu */
+
+.statut-inconnu {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+/* ========================================
+   BOUTONS
+   ======================================== */
+
+.bouton {
+    display: inline-block;
+    padding: 10px 16px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-decoration: none;
+    text-align: center;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Bouton principal */
+
+.bouton-principal {
+    background-color: var(--color-header);
+    color: var(--color-white);
+}
+
+.bouton-principal:hover {
+    background-color: var(--color-hover);
+}
+
+/* Bouton secondaire */
+
+.bouton-secondaire {
+    background-color: var(--color-white);
+    color: var(--color-text);
+
+    border-color: #cbd5e1;
+}
+
+.bouton-secondaire:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* Navigation au clavier */
+
+.bouton:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   TABLEAU DE BORD - RESPONSIVE
+   ======================================== */
+
+/* Tablettes et petits écrans */
+
+@media screen and (max-width: 1200px) {
+
+    .statistiques {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* Smartphones */
+
+@media screen and (max-width: 768px) {
+
+    .statistiques {
+        gap: 12px;
+    }
+
+    .statistique {
+        padding: 15px;
+    }
+
+    .statistique h3 {
+        font-size: 13px;
+    }
+
+    .statistique p {
+        font-size: 24px;
+    }
+
+    .commandes-en-cours,
+    .dernieres-commandes {
+        padding: 15px;
+    }
+
+    .table-commandes {
+        min-width: 600px;
+    }
+
+    .table-commandes th,
+    .table-commandes td {
+        padding: 10px;
+    }
+}
+
+
+/* Petits smartphones */
+
+@media screen and (max-width: 480px) {
+
+    .statistiques {
+        grid-template-columns: 1fr;
+    }
+
+    .commandes-en-cours > .bouton,
+    .dernieres-commandes > .bouton {
+        width: 100%;
+    }
+}

@@ -1,6 +1,101 @@
 
 <?php
 
+// Chargement des modèles
+require_once __DIR__ . "/../models/utilisateurModel.php";
+require_once __DIR__ . "/../models/commandeModel.php";
+
+
+// Récupération de l'utilisateur connecté
+$utilisateur = $_SESSION["utilisateur"];
+
+
+// Initialisation des variables
+$groupe = null;
+$commandesEnCours = [];
+$statistiques = null;
+
+$nombreCommandesEnCours = 0;
+$nombreCommandesMaximum = MAX_COMMANDES_EN_COURS;
+$nombrePlacesDisponibles = 0;
+
+$peutCreerCommande = false;
+
+$dernieresCommandes = [];
+
+// Récupération des informations du groupe
+if ($utilisateur["id_groupe"] !== null) {
+
+    $idGroupe = (int) $utilisateur["id_groupe"];
+
+    $groupe = rechercherGroupeParId($pdo, $idGroupe);
+
+    if ($groupe !== null) {
+
+        $commandesEnCours = rechercherCommandesEnCours(
+            $pdo,
+            $idGroupe
+        );
+
+        $statistiques = recupererStatistiquesCommandes(
+            $pdo,
+            $idGroupe
+        );
+        $dernieresCommandes = recupererDernieresCommandes(
+            $pdo,
+            $idGroupe
+        );
+
+        // Calcul du nombre de commandes en cours
+        $nombreCommandesEnCours = count($commandesEnCours);
+
+
+        // Calcul du nombre de places disponibles
+        $nombrePlacesDisponibles = max(
+            0,
+            $nombreCommandesMaximum - $nombreCommandesEnCours
+        );
+
+
+        // Vérification de la possibilité de créer une commande
+        $peutCreerCommande =
+            $nombreCommandesEnCours < $nombreCommandesMaximum;
+
+    }
+
+}
+
+
+// Informations d'affichage des statuts
+$statutsAffichage = [
+
+    "EN_ATTENTE_MAGASINIER" => [
+        "libelle" => "En attente du magasinier",
+        "classe"  => "statut-attente-magasinier"
+    ],
+
+    "EN_ATTENTE_CLIENT" => [
+        "libelle" => "En attente du client",
+        "classe"  => "statut-attente-client"
+    ],
+
+    "ACCEPTEE" => [
+        "libelle" => "Acceptée",
+        "classe"  => "statut-acceptee"
+    ],
+
+    "REFUSEE" => [
+        "libelle" => "Refusée",
+        "classe"  => "statut-refusee"
+    ],
+
+    "RECEPTIONNEE" => [
+        "libelle" => "Réceptionnée",
+        "classe"  => "statut-receptionnee"
+    ]
+
+];
+
 // Définition de la vue à afficher
 $vue = __DIR__ . "/../views/accueilView.php";
 
