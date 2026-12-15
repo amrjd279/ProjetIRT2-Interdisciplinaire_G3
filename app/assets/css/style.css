@@ -1,0 +1,408 @@
+
+/* ========================================
+   VARIABLES
+   ======================================== */
+
+:root {
+    --color-header: #1e293b;
+    --color-sidebar: #0f172a;
+    --color-hover: #334155;
+    --color-background: #f8fafc;
+    --color-text: #1e293b;
+    --color-text-light: #cbd5e1;
+    --color-white: #ffffff;
+
+    --header-height: 70px;
+    --sidebar-width: 240px;
+}
+
+
+/* ========================================
+   STYLES GÉNÉRAUX
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+
+/* ========================================
+   EN-TÊTE
+   ======================================== */
+
+.header {
+    height: var(--header-height);
+    padding: 0 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background-color: var(--color-header);
+    color: var(--color-white);
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.user-info {
+    font-size: 14px;
+    color: var(--color-text-light);
+}
+
+
+/* ========================================
+   STRUCTURE PRINCIPALE
+   ======================================== */
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - var(--header-height));
+}
+
+
+/* ========================================
+   MENU LATÉRAL
+   ======================================== */
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    padding: 20px 15px;
+
+    background-color: var(--color-sidebar);
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    margin-bottom: 8px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px 18px;
+
+    color: var(--color-text-light);
+    text-decoration: none;
+    font-size: 15px;
+
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar a:hover {
+    background-color: var(--color-hover);
+    color: var(--color-white);
+}
+
+/* Page active */
+
+.sidebar a.active {
+    background-color: var(--color-hover);
+    color: var(--color-white);
+    font-weight: 600;
+}
+
+
+/* ========================================
+   CONTENU PRINCIPAL
+   ======================================== */
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.content h2 {
+    margin-bottom: 15px;
+
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.content p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+/* ========================================
+   RESPONSIVE - TABLETTES
+   ======================================== */
+
+@media screen and (max-width: 1024px) {
+
+    :root {
+        --sidebar-width: 200px;
+    }
+
+    .content {
+        padding: 25px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE - SMARTPHONES
+   ======================================== */
+
+@media screen and (max-width: 768px) {
+
+    .header {
+        height: auto;
+        min-height: var(--header-height);
+        padding: 15px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .header h1 {
+        font-size: 18px;
+    }
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar li {
+        flex: 1;
+        margin-bottom: 0;
+    }
+
+    .sidebar a {
+        padding: 12px;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    .content h2 {
+        font-size: 22px;
+    }
+}
+
+/* ========================================
+   PAGE DE CONNEXION
+   ======================================== */
+
+.login-page {
+    min-height: 100vh;
+    padding: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: var(--color-background);
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+
+/* ========================================
+   EN-TÊTE DE CONNEXION
+   ======================================== */
+
+.login-header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.login-header h1 {
+    margin-bottom: 10px;
+    font-size: 28px;
+    color: var(--color-text);
+}
+
+.login-header p {
+    font-size: 15px;
+    color: #64748b;
+}
+
+
+/* ========================================
+   FORMULAIRE DE CONNEXION
+   ======================================== */
+
+.login-card {
+    padding: 30px;
+
+    background-color: var(--color-white);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.login-card h2 {
+    margin-bottom: 25px;
+
+    font-size: 22px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px;
+
+    font-family: inherit;
+    font-size: 15px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 2px;
+    border-color: var(--color-hover);
+}
+
+
+/* ========================================
+   BOUTON DE CONNEXION
+   ======================================== */
+
+.login-button {
+    width: 100%;
+    padding: 13px;
+
+    background-color: var(--color-header);
+    color: var(--color-white);
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    border: none;
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.login-button:hover {
+    background-color: var(--color-hover);
+}
+
+
+/* ========================================
+   PIED DE PAGE DE CONNEXION
+   ======================================== */
+
+.login-footer {
+    margin-top: 25px;
+
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+
+/* ========================================
+   CONNEXION - RESPONSIVE
+   ======================================== */
+
+@media screen and (max-width: 480px) {
+
+    .login-header h1 {
+        font-size: 23px;
+    }
+
+    .login-card {
+        padding: 20px;
+    }
+}
+
+/* ========================================
+   ERREURS DE FORMULAIRE
+   ======================================== */
+
+
+.form-group .form-error {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* ========================================
+   DÉCONNEXION
+   ======================================== */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logout-button {
+    padding: 8px 14px;
+
+    background-color: transparent;
+    color: var(--color-white);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    border: 1px solid var(--color-text-light);
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.logout-button:hover {
+    background-color: var(--color-hover);
+}
