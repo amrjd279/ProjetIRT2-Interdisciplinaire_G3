@@ -1,8 +1,60 @@
-vlan 10 enable name VLAN10
-vlan 20 enable name VLAN20
-vlan 30 enable name VLAN30
-vlan 40 enable name VLAN40
-vlan 50 enable name VLAN50
+system name SWITCH-PROJET
+system daylight savings time disable
+bridge mode 1x1
+
+vlan 10 enable name "VLAN10"
+vlan 10 port default 1/1
+vlan 10 port default 1/2
+
+vlan 20 enable name "VLAN20"
+vlan 20 port default 1/5
+vlan 20 port default 1/6
+vlan 20 port default 1/7
+vlan 20 port default 1/8
+vlan 20 port default 1/9
+vlan 20 port default 1/10
+vlan 20 port default 1/11
+vlan 20 port default 1/12
+vlan 20 port default 1/13
+vlan 20 port default 1/14
+vlan 20 port default 1/15
+vlan 20 port default 1/16
+vlan 20 port default 1/17
+vlan 20 port default 1/18
+
+vlan 30 enable name "VLAN30"
+vlan 30 port default 1/19
+vlan 30 port default 1/20
+vlan 30 port default 1/21
+vlan 30 port default 1/22
+vlan 30 port default 1/23
+vlan 30 port default 1/24
+vlan 30 port default 1/25
+vlan 30 port default 1/26
+vlan 30 port default 1/27
+vlan 30 port default 1/28
+vlan 30 port default 1/29
+vlan 30 port default 1/30
+vlan 30 port default 1/31
+
+vlan 40 enable name "VLAN40"
+vlan 40 port default 1/32
+vlan 40 port default 1/33
+vlan 40 port default 1/34
+vlan 40 port default 1/35
+vlan 40 port default 1/36
+vlan 40 port default 1/37
+vlan 40 port default 1/38
+vlan 40 port default 1/39
+vlan 40 port default 1/40
+vlan 40 port default 1/41
+vlan 40 port default 1/42
+vlan 40 port default 1/43
+
+vlan 50 enable name "VLAN50"
+vlan 50 port default 1/44
+vlan 50 port default 1/45
+vlan 50 port default 1/46
 
 ip interface "VLAN10" address 192.168.10.254 mask 255.255.255.0 vlan 10
 ip interface "VLAN20" address 192.168.20.254 mask 255.255.255.0 vlan 20
@@ -10,30 +62,48 @@ ip interface "VLAN30" address 192.168.30.254 mask 255.255.255.0 vlan 30
 ip interface "VLAN40" address 192.168.40.254 mask 255.255.255.0 vlan 40
 ip interface "VLAN50" address 192.168.50.254 mask 255.255.255.0 vlan 50
 
+aaa authentication default "local"
+aaa authentication ssh "local"
+
+session timeout cli 5
+session timeout ftp 5
+session timeout http 5
+session login-timeout 60
+session login-attempt 5
+
+no ip service ftp
+no ip service telnet
+no ip service http
+no ip service snmp
+no ip http server
+ip service ssh
+ip service secure-http
+ip service udp-relay
+ip service network-time
+
+interfaces 1/3-4 admin down
+interfaces 1/7-18 admin down
+interfaces 1/21-31 admin down
+interfaces 1/34-43 admin down
+interfaces 1/47-50 admin down
+
+port-security 1/5-46 admin-status enable
+port-security 1/5-46 maximum 5
+
 ip helper per-vlan only
 ip helper address 192.168.10.1 vlan 20
 ip helper address 192.168.10.1 vlan 30
 ip helper address 192.168.10.1 vlan 40
 ip helper address 192.168.10.1 vlan 50
 
-vlan 10 port default 1/1
-vlan 10 port default 1/2
-vlan 20 port default 1/5
-vlan 20 port default 1/6
-vlan 30 port default 1/19
+ip helper dhcp-snooping enable
+ip helper dhcp-snooping binding enable
+ip helper dhcp-snooping port 1/1 trust
 
-interfaces 1/3 admin down
-interfaces 1/4 admin down
-interfaces 1/47 admin down
-interfaces 1/48 admin down
+ip name-server 192.168.10.1
+ip domain-name projet.lan
+ntp server 192.168.10.1 key 0 version 4 minpoll 6
+ntp client enable
 
 write memory
 copy working certified
-
-show running-directory
-show vlan
-show vlan port
-show vlan 10
-show ip interface
-show ip helper
-show interfaces status
