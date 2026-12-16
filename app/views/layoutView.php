@@ -73,7 +73,16 @@
                             Catalogue
                         </a>
                     </li>
+                    <?php if ($_SESSION["utilisateur"]["role"] === "CLIENT"): ?>
 
+                        <li>
+                            <a href="index.php?page=panier"
+                            class="<?= $page === "panier" ? "active" : "" ?>">
+                                Panier
+                            </a>
+                        </li>
+
+                    <?php endif; ?>
                     <li>
                         <a href="index.php?page=commande"
                            class="<?= $page === "commande" ? "active" : "" ?>">

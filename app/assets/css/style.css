@@ -1080,7 +1080,10 @@ body {
 /* Apparence commune des messages */
 .catalogue .message-erreur,
 .catalogue .message-succes,
-.catalogue .message-information {
+.catalogue .message-information,
+.panier .message-erreur,
+.panier .message-succes,
+.panier .message-information {
     padding: 14px 18px;
     margin-bottom: 20px;
 
@@ -1094,7 +1097,8 @@ body {
 }
 
 /* Message d'erreur */
-.catalogue .message-erreur {
+.catalogue .message-erreur,
+.panier .message-erreur {
     background-color: #fef2f2;
     border-color: #fca5a5;
     border-left-color: #dc2626;
@@ -1102,7 +1106,8 @@ body {
 }
 
 /* Message de confirmation */
-.catalogue .message-succes {
+.catalogue .message-succes,
+.panier .message-succes {
     background-color: #f0fdf4;
     border-color: #86efac;
     border-left-color: #16a34a;
@@ -1110,7 +1115,8 @@ body {
 }
 
 /* Message d'information */
-.catalogue .message-information {
+.catalogue .message-information,
+.panier .message-information {
     background-color: #eff6ff;
     border-color: #93c5fd;
     border-left-color: #2563eb;
@@ -1209,6 +1215,104 @@ body {
 
     box-shadow: none;
 }
+/* Conteneur du panier */
+.panier {
+    width: 100%;
+    min-width: 0;
+    margin-top: 25px;
+}
+
+/* Conteneur responsive du tableau */
+.conteneur-table-panier {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Tableau du panier */
+.conteneur-table-panier .table-panier {
+    width: 100%;
+    min-width: 800px;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+/* Alignement des colonnes */
+.table-panier th:nth-child(3),
+.table-panier th:nth-child(4),
+.table-panier th:nth-child(5),
+.table-panier td:nth-child(3),
+.table-panier td:nth-child(4),
+.table-panier td:nth-child(5) {
+    text-align: center;
+}
+
+/* Références des composants */
+.table-panier td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Alignement vertical des cellules */
+.table-panier td {
+    vertical-align: middle;
+}
+
+/* Formulaire de modification */
+.formulaire-modification-panier {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+}
+
+/* Bouton d'action destructive */
+.bouton-danger {
+    background-color: #ffffff;
+    color: #dc2626;
+    border: 1px solid #dc2626;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.bouton-danger:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+}
+
+.bouton-danger:active {
+    background-color: #b91c1c;
+    color: #ffffff;
+    border-color: #b91c1c;
+}
+
+.bouton-danger:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 3px;
+}
+/* Actions individuelles des lignes du panier */
+.actions-ligne-panier {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.formulaire-suppression-panier {
+    margin: 0;
+}
+
+.actions-ligne-panier .bouton {
+    white-space: nowrap;
+}
 
 /* ========================================
    TABLETTES ET PETITS ORDINATEURS
@@ -1237,6 +1341,26 @@ body {
 
     .table-catalogue th,
     .table-catalogue td {
+        padding: 12px;
+    }
+
+
+    .actions-ligne-panier {
+        gap: 6px;
+    }
+
+    .actions-ligne-panier .bouton {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    /* Tableau du panier */
+    .conteneur-table-panier .table-panier {
+        min-width: 750px;
+    }
+
+    .table-panier th,
+    .table-panier td {
         padding: 12px;
     }
 
@@ -1325,7 +1449,10 @@ body {
     /* Messages */
     .catalogue .message-erreur,
     .catalogue .message-succes,
-    .catalogue .message-information {
+    .catalogue .message-information,
+    .panier .message-erreur,
+    .panier .message-succes,
+    .panier .message-information {
         padding: 12px;
         font-size: 13px;
     }
@@ -1337,6 +1464,60 @@ body {
 
     .lignes-demande h3 {
         font-size: 18px;
+    }
+
+
+    .actions-ligne-panier {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .formulaire-suppression-panier {
+        width: 100%;
+    }
+
+    .actions-ligne-panier .bouton {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Conteneur du panier */
+    .panier {
+        margin-top: 20px;
+    }
+
+    /* Conteneur du tableau */
+    .conteneur-table-panier {
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
+
+    /* Tableau du panier */
+    .conteneur-table-panier .table-panier {
+        min-width: 650px;
+        font-size: 13px;
+    }
+
+    .table-panier th,
+    .table-panier td {
+        padding: 10px;
+    }
+
+    /* Champ de quantité */
+    .table-panier .champ-quantite {
+        width: 65px;
+    }
+
+    /* Actions du panier */
+    .actions-panier {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .actions-panier .bouton {
+        width: 100%;
+        text-align: center;
     }
 
 }
@@ -1363,4 +1544,367 @@ body {
         padding: 10px;
     }
 
+
+    /* Messages du catalogue et du panier */
+    .catalogue .message-erreur,
+    .catalogue .message-succes,
+    .catalogue .message-information,
+    .panier .message-erreur,
+    .panier .message-succes,
+    .panier .message-information {
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        font-size: 13px;
+        border-left-width: 3px;
+    }
+
+    /* Panier - affichage en cartes */
+    .panier {
+        margin-top: 15px;
+    }
+
+    .conteneur-table-panier {
+        overflow: visible;
+        background-color: transparent;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .conteneur-table-panier .table-panier {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .table-panier thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .table-panier tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .table-panier tbody tr {
+        display: block;
+        width: 100%;
+        margin-bottom: 15px;
+        padding: 12px;
+        background-color: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .table-panier tbody tr td {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 0;
+        text-align: right;
+        border: none;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .table-panier tbody tr:last-child td {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table-panier tbody tr td:last-child {
+        border-bottom: none;
+    }
+
+    .table-panier td::before {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        text-align: left;
+    }
+
+    .table-panier td:nth-child(1)::before {
+        content: "Référence";
+    }
+
+    .table-panier td:nth-child(2)::before {
+        content: "Désignation";
+    }
+
+    .table-panier td:nth-child(3)::before {
+        content: "Type de demande";
+    }
+
+    .table-panier td:nth-child(4)::before {
+        content: "Quantité";
+    }
+
+    .table-panier tbody tr td:nth-child(2) {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .table-panier .champ-quantite {
+        width: 75px;
+        font-size: 16px;
+    }
+
+    .table-panier .type-demande {
+        padding: 5px 8px;
+        font-size: 11px;
+        white-space: normal;
+    }
+
+    .table-panier tbody tr td:nth-child(5) {
+        display: block;
+        padding-bottom: 0;
+    }
+
+    .actions-ligne-panier {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .formulaire-suppression-panier {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .actions-ligne-panier .bouton {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 6px;
+        font-size: 13px;
+        text-align: center;
+        white-space: normal;
+    }
+}
+/* ========================================
+   PANIER - VIDAGE COMPLET
+   ======================================== */
+
+/* Actions générales du panier */
+.actions-panier {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+/* Formulaire de demande de vidage */
+.formulaire-demande-vidage {
+    margin: 0;
+}
+
+/* Conteneur de confirmation */
+.confirmation-vidage {
+    padding: 20px;
+    margin-bottom: 25px;
+
+    background-color: #fffbeb;
+
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 10px;
+}
+
+/* Titre de la confirmation */
+.confirmation-vidage h3 {
+    margin-bottom: 12px;
+
+    font-size: 18px;
+    font-weight: 600;
+    color: #92400e;
+}
+
+/* Texte de confirmation */
+.confirmation-vidage p {
+    margin-bottom: 18px;
+
+    font-size: 14px;
+    line-height: 1.6;
+    color: #92400e;
+}
+
+/* Formulaire de confirmation */
+.formulaire-vidage {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ========================================
+   PANIER - VIDAGE RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .actions-panier {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .formulaire-demande-vidage {
+        width: 100%;
+    }
+
+    .actions-panier .bouton {
+        width: 100%;
+        text-align: center;
+    }
+
+    .confirmation-vidage {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .formulaire-vidage {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .formulaire-vidage .bouton {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .confirmation-vidage {
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+
+    .confirmation-vidage h3 {
+        font-size: 16px;
+    }
+
+    .confirmation-vidage p {
+        font-size: 13px;
+    }
+
+    .formulaire-vidage .bouton,
+    .formulaire-demande-vidage .bouton {
+        min-height: 44px;
+        font-size: 14px;
+    }
+}
+/* ========================================
+   PANIER - VALIDATION
+   ======================================== */
+
+/* Regroupement des actions principales */
+.actions-validation-panier {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Formulaire de validation */
+.formulaire-validation-panier {
+    margin: 0;
+}
+
+/* Ligne présentant une erreur */
+.table-panier tbody tr.ligne-panier-invalide {
+    background-color: #fef2f2;
+}
+
+.table-panier tbody tr.ligne-panier-invalide td {
+    background-color: #fef2f2;
+}
+
+.table-panier tbody tr.ligne-panier-invalide td:first-child {
+    box-shadow: inset 3px 0 0 #dc2626;
+}
+
+/* Message associé à une ligne */
+.erreur-ligne-panier {
+    margin-top: 8px;
+
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #b91c1c;
+}
+
+/* Lien de correction */
+.lien-correction-panier {
+    display: inline-block;
+    margin-top: 6px;
+
+    font-size: 13px;
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.lien-correction-panier:hover {
+    color: #1e40af;
+}
+
+/* ========================================
+   PANIER - VALIDATION RESPONSIVE
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .actions-validation-panier {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .formulaire-validation-panier {
+        width: 100%;
+    }
+
+    .formulaire-validation-panier .bouton {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .table-panier tbody tr.ligne-panier-invalide {
+        border-color: #fca5a5;
+        border-left: 4px solid #dc2626;
+    }
+
+    .table-panier tbody tr.ligne-panier-invalide td:first-child {
+        box-shadow: none;
+    }
+
+    .erreur-ligne-panier {
+        width: 100%;
+        font-size: 12px;
+        text-align: left;
+        overflow-wrap: anywhere;
+    }
+
+    .lien-correction-panier {
+        font-size: 12px;
+    }
+
+    .formulaire-validation-panier .bouton {
+        min-height: 44px;
+        font-size: 14px;
+    }
 }

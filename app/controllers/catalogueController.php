@@ -4,7 +4,7 @@
 // Chargement des modèles
 require_once __DIR__ . "/../models/composantModel.php";
 require_once __DIR__ . "/../models/commandeModel.php";
-
+require_once __DIR__ . "/../models/panierModel.php";
 
 // Récupération de l'utilisateur connecté
 $utilisateur = $_SESSION["utilisateur"];
@@ -194,6 +194,8 @@ if (empty($erreurs)) {
                 $quantite
             );
 
+            ajouterLignesAuPanier($lignesDemande);
+
             $message = "Sélection standard validée.";
 
         } else {
@@ -263,6 +265,8 @@ if (empty($erreurs)) {
                 $quantite,
                 $typeRemplacement
             );
+
+            ajouterLignesAuPanier($lignesDemande);
 
             $message = "Demande de remplacement validée.";
 
