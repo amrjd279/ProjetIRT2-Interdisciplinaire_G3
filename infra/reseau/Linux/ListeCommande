@@ -45,3 +45,10 @@ EXIT;
 ## Importation de la db dans mariadb
 
 sudo mariadb nom_db < db.sql
+
+
+# Partage de fichiers entre linux et windows avec samba
+
+sudo mount -t cifs //192.168.1.10/Documents /mnt/windows -o username=utilisateur,domain=MONDOMAINE,vers=3.0
+
+# le laisser mount dans fstab en mettant les identifient en sécurité dans le dossier root
