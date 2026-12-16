@@ -1,0 +1,22 @@
+# BackUp de la base de donnée et de l'application web
+
+## Montage du disque où se trouvera les backups
+
+lsblk # Pour voir le nom du disque
+
+mount -t ext4 /dev/sdb /mnt/BackUp
+
+blkid # Pour voir l'id du sdb qui sera utiliser pour rendre le montage permanent dans fstab
+
+nano /etc/fstab # y mettre l'UUID
+
+## En suite, il faut faire un script qui feras une copie des dossier a sauvegarder ainsi que les compresser
+## Le tout sera executé dans un crontab qui executera une backup tout les jours
+
+# Une fois le script créer, il sera utiliser par crontab
+chmod +x /scripts/backups
+
+sudo crontab -e
+0 2 * * * /scripts/backups
+
+crontab -l # Il affiche bien que le script sera lancé tout les jours a 2h

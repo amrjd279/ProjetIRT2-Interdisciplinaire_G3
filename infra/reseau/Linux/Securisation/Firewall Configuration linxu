@@ -8,3 +8,5 @@ DNS     port:53     UDP
 DNS     port:53     TCP
 NTP     port:123    UDP 
 Mariadb port:3306	TCP
+DHCP client port:68 UDP
+

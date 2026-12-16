@@ -1,0 +1,40 @@
+
+#!/bin/bash
+
+# Configuration
+SOURCE1="/var/www/intranet"
+SOURCE2="/var/www/extranet"
+DESTINATION="/mnt/BackUp"
+
+DATE=$(date +"%Y-%m-%d_%H-%M-%S")
+ARCHIVE="$DESTINATION/backup_www_$DATE.tar.gz"
+LOG="$DESTINATION/backup.log"
+
+# Vérification du montage
+if ! mountpoint -q "$DESTINATION"; then
+    echo "ERREUR : $DESTINATION n'est pas monté."
+    exit 1
+fi
+
+# Vérification des dossiers
+for DIR in "$SOURCE1" "$SOURCE2"; do
+    if [ ! -d "$DIR" ]; then
+        echo "ERREUR : dossier introuvable : $DIR"
+        exit 1
+    fi
+done
+
+# Création de la sauvegarde
+echo "Début sauvegarde : $(date)" | tee -a "$LOG"
+
+if tar -czpf "$ARCHIVE" \
+    -C /var/www intranet extranet; then
+
+    echo "Sauvegarde réussie : $ARCHIVE" | tee -a "$LOG"
+else
+    echo "ERREUR pendant la sauvegarde !" | tee -a "$LOG"
+    rm -f "$ARCHIVE"
+    exit 1
+fi
+
+echo "Fin sauvegarde : $(date)" | tee -a "$LOG"
