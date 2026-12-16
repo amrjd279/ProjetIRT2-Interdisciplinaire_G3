@@ -13,6 +13,7 @@ require_once __DIR__ . "/config/connexion.php";
 $routes = [
     "accueil"    => "accueilController.php",
     "catalogue"  => "catalogueController.php",
+    "panier"     => "panierController.php",
     "commande"   => "commandeController.php",
     "historique" => "historiqueController.php",
     "login"      => "authController.php",
@@ -40,6 +41,16 @@ if (!isset($_SESSION["utilisateur"]) && $page !== "login") {
     header("Location: index.php?page=login");
     exit;
 
+}
+
+// Initialisation du panier pour les clients connectés.
+if (
+    isset($_SESSION["utilisateur"]) &&
+    $_SESSION["utilisateur"]["role"] === "CLIENT"
+) {
+    require_once __DIR__ . "/models/panierModel.php";
+
+    initialiserPanier();
 }
 
 
