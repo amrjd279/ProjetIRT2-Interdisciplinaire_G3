@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3307
--- Generation Time: Dec 15, 2026 at 11:45 AM
+-- Generation Time: Dec 16, 2026 at 09:40 AM
 -- Server version: 11.4.14-MariaDB
 -- PHP Version: 8.5.13
 
@@ -40,7 +40,17 @@ CREATE TABLE IF NOT EXISTS `commandes` (
   KEY `fk_commande_groupe` (`id_groupe`),
   KEY `fk_commande_createur` (`id_utilisateur_createur`),
   KEY `fk_commande_statut` (`id_statut`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `commandes`
+--
+
+INSERT INTO `commandes` (`id_commande`, `id_groupe`, `id_utilisateur_createur`, `id_statut`, `date_creation`, `date_modification`, `date_reception`) VALUES
+(9, 1, 1, 1, '2026-12-16 08:38:05', NULL, NULL),
+(10, 1, 1, 1, '2026-12-16 08:38:05', NULL, NULL),
+(11, 1, 1, 1, '2026-12-16 08:38:05', NULL, NULL),
+(12, 1, 1, 1, '2026-12-16 08:38:05', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -59,7 +69,7 @@ CREATE TABLE IF NOT EXISTS `composants` (
   `emplacement` varchar(100) NOT NULL,
   PRIMARY KEY (`id_composant`),
   UNIQUE KEY `reference` (`reference`)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `composants`
@@ -163,19 +173,19 @@ CREATE TABLE IF NOT EXISTS `historique_commandes` (
 
 DROP TABLE IF EXISTS `lignes_commande`;
 CREATE TABLE IF NOT EXISTS `lignes_commande` (
-    `id_ligne` int(11) NOT NULL AUTO_INCREMENT,
-    `id_version` int(11) NOT NULL,
-    `id_composant` varchar(10) NOT NULL,
-    `reference_composant` varchar(50) NOT NULL,
-    `libelle_composant` varchar(255) NOT NULL,
-    `quantite` int(10) UNSIGNED NOT NULL,
-    `type_demande` enum('STANDARD','REMPLACEMENT') NOT NULL DEFAULT 'STANDARD',
-    `id_ligne_remplacee` int(11) DEFAULT NULL,
-    PRIMARY KEY (`id_ligne`),
-    KEY `fk_ligne_version` (`id_version`),
-    KEY `fk_ligne_composant` (`id_composant`),
-    KEY `fk_ligne_remplacee` (`id_ligne_remplacee`)
-);
+  `id_ligne` int(11) NOT NULL AUTO_INCREMENT,
+  `id_version` int(11) NOT NULL,
+  `id_composant` varchar(10) NOT NULL,
+  `reference_composant` varchar(50) NOT NULL,
+  `libelle_composant` varchar(255) NOT NULL,
+  `quantite` int(10) UNSIGNED NOT NULL,
+  `type_demande` enum('STANDARD','REMPLACEMENT') NOT NULL DEFAULT 'STANDARD',
+  `id_ligne_remplacee` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id_ligne`),
+  KEY `fk_ligne_version` (`id_version`),
+  KEY `fk_ligne_composant` (`id_composant`),
+  KEY `fk_ligne_remplacee` (`id_ligne_remplacee`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -192,7 +202,7 @@ CREATE TABLE IF NOT EXISTS `reservations` (
   `date_liberation` datetime DEFAULT NULL,
   PRIMARY KEY (`id_reservation`),
   KEY `fk_reservation_ligne` (`id_ligne`)
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -237,14 +247,15 @@ CREATE TABLE IF NOT EXISTS `utilisateurs` (
   PRIMARY KEY (`id_utilisateur`),
   UNIQUE KEY `email` (`email`),
   KEY `fk_utilisateur_groupe` (`id_groupe`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `utilisateurs`
 --
 
 INSERT INTO `utilisateurs` (`id_utilisateur`, `id_groupe`, `nom`, `prenom`, `email`, `mot_de_passe`, `role`) VALUES
-(1, 1, 'Test', 'Client', 'client@test.local', '$2y$12$NwW9dVMm9uAhrTe9RojxQeHRN9viLJxdVA/S1xBKBul4K0R.FdsWW', 'CLIENT');
+(1, 1, 'Test', 'Client', 'client@test.local', '$2y$12$NwW9dVMm9uAhrTe9RojxQeHRN9viLJxdVA/S1xBKBul4K0R.FdsWW', 'CLIENT'),
+(3, NULL, 'Test', 'Magasinier', 'magasinier@test.local', '$2y$12$73M8riQE/lURQFCKt1Ifu.oJC7BoIBIwdveffoCAtiIDZ5D5G9P7.', 'MAGASINIER');
 
 -- --------------------------------------------------------
 
@@ -288,20 +299,6 @@ ALTER TABLE `documents_commande`
 ALTER TABLE `historique_commandes`
   ADD CONSTRAINT `fk_historique_commande` FOREIGN KEY (`id_commande`) REFERENCES `commandes` (`id_commande`) ON DELETE CASCADE,
   ADD CONSTRAINT `fk_historique_utilisateur` FOREIGN KEY (`id_utilisateur`) REFERENCES `utilisateurs` (`id_utilisateur`) ON DELETE SET NULL;
-
---
--- Constraints for table `lignes_commande`
---
-ALTER TABLE `lignes_commande`
-  ADD CONSTRAINT `fk_ligne_composant` FOREIGN KEY (`id_composant`) REFERENCES `composants` (`id_composant`),
-  ADD CONSTRAINT `fk_ligne_remplacee` FOREIGN KEY (`id_ligne_remplacee`) REFERENCES `lignes_commande` (`id_ligne`),
-  ADD CONSTRAINT `fk_ligne_version` FOREIGN KEY (`id_version`) REFERENCES `versions_commande` (`id_version`) ON DELETE CASCADE;
-
---
--- Constraints for table `reservations`
---
-ALTER TABLE `reservations`
-  ADD CONSTRAINT `fk_reservation_ligne` FOREIGN KEY (`id_ligne`) REFERENCES `lignes_commande` (`id_ligne`);
 
 --
 -- Constraints for table `utilisateurs`
