@@ -14,9 +14,20 @@ if (($_SESSION["utilisateur"]["role"] ?? null) !== "CLIENT") {
 $erreurs = [];
 $erreursLignes = [];
 $message = $_SESSION["message_panier"] ?? "";
-$confirmationVidage = false;
 
 unset($_SESSION["message_panier"]);
+
+// Récupération des identifiants de l'utilisateur.
+$idUtilisateur = (int) $_SESSION["utilisateur"]["id_utilisateur"];
+
+$idGroupe = isset($_SESSION["utilisateur"]["id_groupe"])
+    ? (int) $_SESSION["utilisateur"]["id_groupe"]
+    : null;
+
+// Initialisation des confirmations.
+$confirmationVidage = false;
+$confirmationCommande = null;
+$modeConfirmation = false;
 
 // Traitement des requêtes POST.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -42,14 +53,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "supprimer_ligne",
             "demander_vidage",
             "vider_panier",
-            "valider_panier"
+            "valider_panier",
+            "annuler_confirmation",
+            "confirmer_commande"
         ],
         true
     )) {
         $erreurs[] = "Action non autorisée.";
     }
 
-    // Annulation d'une ancienne confirmation.
+    // Annulation d'une ancienne confirmation de vidage.
     if ($action !== "vider_panier") {
         unset($_SESSION["confirmation_vidage_panier"]);
     }
@@ -218,107 +231,257 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // Confirmation du vidage complet.
+    // Vidage complet du panier après confirmation.
     if (empty($erreurs) && $action === "vider_panier") {
 
-        $panierAConfirmer =
+        // Récupération du contenu précédemment confirmé.
+        $panierConfirme =
             $_SESSION["confirmation_vidage_panier"] ?? null;
 
-        // La confirmation ne peut être utilisée qu'une seule fois.
+        // Suppression de la confirmation de vidage.
         unset($_SESSION["confirmation_vidage_panier"]);
 
-        // Vérification de la confirmation préalable.
-        if ($panierAConfirmer === null) {
+        // Vérification de l'existence de la confirmation.
+        if ($panierConfirme === null) {
 
             $erreurs[] =
-                "Veuillez d'abord confirmer le vidage du panier.";
+                "La confirmation du vidage n'est plus valide.";
 
         } elseif (panierEstVide()) {
 
             $erreurs[] = "Votre panier est déjà vide.";
 
-        } elseif ($panierAConfirmer !== recupererPanier()) {
+        } elseif ($panierConfirme !== recupererPanier()) {
 
             $erreurs[] =
-                "Le contenu du panier a changé. " .
-                "Veuillez renouveler votre demande de vidage.";
+                "Le contenu de votre panier a changé. " .
+                "Veuillez confirmer à nouveau son vidage.";
 
         } else {
 
             // Vidage complet du panier.
             viderPanier();
 
+            // Enregistrement du message de réussite.
             $_SESSION["message_panier"] =
                 "Votre panier a été vidé avec succès.";
 
+            // Redirection vers le panier.
             header("Location: index.php?page=panier", true, 303);
             exit;
         }
     }
 
-// Validation du contenu du panier.
-if (empty($erreurs) && $action === "valider_panier") {
+    // Validation du contenu du panier.
+    if (empty($erreurs) && $action === "valider_panier") {
 
-    // Vérification du contenu du panier.
-    if (panierEstVide()) {
+        // Suppression d'une éventuelle ancienne confirmation.
+        supprimerConfirmationCommande();
 
-        $erreurs[] = "Votre panier est vide.";
-    }
+        // Vérification du contenu du panier.
+        if (panierEstVide()) {
 
-    // Récupération du groupe de l'utilisateur.
-    $idGroupe = $_SESSION["utilisateur"]["id_groupe"] ?? null;
+            $erreurs[] = "Votre panier est vide.";
+        }
 
-    // Vérification de l'appartenance à un groupe.
-    if ($idGroupe === null) {
-
-        $erreurs[] =
-            "Vous devez appartenir à un groupe pour passer commande.";
-    }
-
-    // Vérification de l'autorisation de créer une commande.
-    if ($idGroupe !== null) {
-
-        $commandesEnCours = rechercherCommandesEnCours(
-            $pdo,
-            (int) $idGroupe
-        );
-
-        if (count($commandesEnCours) >= MAX_COMMANDES_EN_COURS) {
+        // Vérification de l'appartenance à un groupe.
+        if ($idGroupe === null || $idGroupe <= 0) {
 
             $erreurs[] =
-                "Votre groupe a atteint la limite de " .
-                MAX_COMMANDES_EN_COURS .
-                " commandes en cours.";
+                "Vous devez appartenir à un groupe pour passer commande.";
+        }
+
+        // Vérification de l'autorisation de créer une commande.
+        if ($idGroupe !== null && $idGroupe > 0) {
+
+            $commandesEnCours = rechercherCommandesEnCours(
+                $pdo,
+                $idGroupe
+            );
+
+            if (count($commandesEnCours) >= MAX_COMMANDES_EN_COURS) {
+
+                $erreurs[] =
+                    "Votre groupe a atteint la limite de " .
+                    MAX_COMMANDES_EN_COURS .
+                    " commandes en cours.";
+            }
+        }
+
+        // Vérification de toutes les lignes du panier.
+        if (!panierEstVide()) {
+
+            $erreursLignes = verifierPanier($pdo);
+
+            if (!empty($erreursLignes)) {
+
+                $erreurs[] =
+                    "Certaines lignes de votre panier ne sont plus valides. " .
+                    "Veuillez les corriger avant de poursuivre.";
+            }
+        }
+
+        // Création de la confirmation de commande.
+        if (empty($erreurs)) {
+
+            creerConfirmationCommande(
+                $idUtilisateur,
+                $idGroupe
+            );
+
+            header(
+                "Location: index.php?page=panier&confirmation=1",
+                true,
+                303
+            );
+            exit;
         }
     }
 
-    // Vérification de toutes les lignes du panier.
-    if (!panierEstVide()) {
+    // Annulation de la confirmation de commande.
+    if (empty($erreurs) && $action === "annuler_confirmation") {
 
-        $erreursLignes = verifierPanier($pdo);
-
-        if (!empty($erreursLignes)) {
-
-            $erreurs[] =
-                "Certaines lignes de votre panier ne sont plus valides. " .
-                "Veuillez les corriger avant de poursuivre.";
-        }
-    }
-
-    // Confirmation de la validité du panier.
-    if (empty($erreurs)) {
-
-        $_SESSION["message_panier"] =
-            "Le contenu de votre panier est valide.";
+        supprimerConfirmationCommande();
 
         header("Location: index.php?page=panier", true, 303);
         exit;
     }
-}
+
+    // Confirmation définitive de la commande.
+    if (empty($erreurs) && $action === "confirmer_commande") {
+
+        // Vérification de la confirmation enregistrée.
+        if (
+            $idGroupe === null ||
+            $idGroupe <= 0 ||
+            !verifierConfirmationCommande(
+                $idUtilisateur,
+                $idGroupe
+            )
+        ) {
+            supprimerConfirmationCommande();
+
+            $erreurs[] =
+                "La confirmation de votre commande n'est plus valide. " .
+                "Veuillez valider à nouveau votre panier.";
+        }
+
+        // Création de la commande.
+        if (empty($erreurs)) {
+
+            // Récupération des données de la confirmation.
+            $confirmationCommande = recupererConfirmationCommande();
+
+            // Suppression de la confirmation en session.
+            supprimerConfirmationCommande();
+
+            // Enregistrement de la commande dans la base de données.
+            try {
+                $idCommande = creerCommande(
+                    $pdo,
+                    $confirmationCommande["id_utilisateur"],
+                    $confirmationCommande["id_groupe"],
+                    $confirmationCommande["panier"]
+                );
+
+            } catch (DomainException $exception) {
+
+                // Affichage de l'erreur métier.
+                $erreurs[] = $exception->getMessage();
+
+            } catch (PDOException $exception) {
+
+                // Enregistrement de l'erreur SQL dans les logs PHP.
+                error_log(
+                    "[Création commande - SQL] " .
+                    "Utilisateur : " . $idUtilisateur . " | " .
+                    "Groupe : " . $idGroupe . " | " .
+                    $exception->getMessage()
+                );
+
+                $erreurs[] =
+                    "Une erreur est survenue lors de l'enregistrement de votre commande. " .
+                    "Veuillez réessayer ultérieurement.";
+
+            } catch (Throwable $exception) {
+
+                // Enregistrement de l'erreur technique dans les logs PHP.
+                error_log(
+                    "[Création commande - Technique] " .
+                    "Utilisateur : " . $idUtilisateur . " | " .
+                    "Groupe : " . $idGroupe . " | " .
+                    $exception->getMessage()
+                );
+
+                $erreurs[] =
+                    "Une erreur inattendue est survenue. " .
+                    "Veuillez réessayer ultérieurement.";
+            }
+
+            // Traitement de la réussite de la création.
+            if (empty($erreurs)) {
+
+                // Vidage du panier après validation de la transaction.
+                viderPanier();
+
+                // Enregistrement du message de réussite.
+                $_SESSION["message_commande"] =
+                    "Votre commande a été créée avec succès.";
+
+                // Redirection vers la commande créée.
+                header(
+                    "Location: index.php?page=commande&id_commande=" . $idCommande,
+                    true,
+                    303
+                );
+                exit;
+            }
+        }
+    }
+
 } else {
 
-    // Annulation de la confirmation lors du retour au panier.
+    // Annulation de la confirmation de vidage.
     unset($_SESSION["confirmation_vidage_panier"]);
+
+    // Récupération du mode d'affichage demandé.
+    $confirmationDemandee = $_GET["confirmation"] ?? "";
+
+    // Vérification du mode confirmation.
+    if ($confirmationDemandee === "1") {
+
+        // Vérification de la confirmation enregistrée.
+        if (
+            $idGroupe !== null &&
+            $idGroupe > 0 &&
+            verifierConfirmationCommande(
+                $idUtilisateur,
+                $idGroupe
+            )
+        ) {
+
+            // Récupération des données de la confirmation.
+            $confirmationCommande =
+                recupererConfirmationCommande();
+
+            // Activation du mode confirmation.
+            $modeConfirmation = true;
+
+        } else {
+
+            // Suppression de la confirmation invalide.
+            supprimerConfirmationCommande();
+
+            $erreurs[] =
+                "La confirmation de votre commande n'est plus valide. " .
+                "Veuillez valider à nouveau votre panier.";
+        }
+
+    } else {
+
+        // Annulation de la confirmation lors du retour au panier.
+        supprimerConfirmationCommande();
+    }
 }
 
 // Récupération du contenu du panier.

@@ -43,11 +43,20 @@ function ajouterLignesAuPanier(array $lignes): void
 
     foreach ($lignes as $ligne) {
         $typeDemande = $ligne["type_demande"];
-
         $nouvellesLignes[$typeDemande] = $ligne;
     }
 
+    // Vérification d'une modification effective.
+    $anciennesLignes = $_SESSION["panier"][$reference] ?? [];
+
+    if ($anciennesLignes === $nouvellesLignes) {
+        return;
+    }
+
     $_SESSION["panier"][$reference] = $nouvellesLignes;
+
+    // Invalidation de la confirmation.
+    supprimerConfirmationCommande();
 }
 /**
  * Recherche une ligne précise dans le panier.
@@ -68,27 +77,37 @@ function modifierQuantiteLignePanier(
     string $reference,
     string $typeDemande,
     int $quantite
-): bool
-{
+): bool {
     initialiserPanier();
 
-    // Vérification de la quantité.
-    if ($quantite <= 0 || $quantite > 2147483647) {
+    if ($quantite < 1 || $quantite > 2147483647) {
         return false;
     }
 
-    // Vérification du type de demande.
-    if (!in_array($typeDemande, ["STANDARD", "REMPLACEMENT"], true)) {
+    if (!in_array(
+        $typeDemande,
+        ["STANDARD", "REMPLACEMENT"],
+        true
+    )) {
         return false;
     }
 
-    // Vérification de l'existence de la ligne.
     if (!isset($_SESSION["panier"][$reference][$typeDemande])) {
         return false;
     }
 
-    // Modification de la quantité.
+    // Aucune modification si la quantité est identique.
+    if (
+        $_SESSION["panier"][$reference][$typeDemande]["quantite"]
+        === $quantite
+    ) {
+        return true;
+    }
+
     $_SESSION["panier"][$reference][$typeDemande]["quantite"] = $quantite;
+
+    // Invalidation de la confirmation.
+    supprimerConfirmationCommande();
 
     return true;
 }
@@ -98,27 +117,30 @@ function modifierQuantiteLignePanier(
 function supprimerLignePanier(
     string $reference,
     string $typeDemande
-): bool
-{
+): bool {
     initialiserPanier();
 
-    // Vérification du type de demande.
-    if (!in_array($typeDemande, ["STANDARD", "REMPLACEMENT"], true)) {
+    if (!in_array(
+        $typeDemande,
+        ["STANDARD", "REMPLACEMENT"],
+        true
+    )) {
         return false;
     }
 
-    // Vérification de l'existence de la ligne.
     if (!isset($_SESSION["panier"][$reference][$typeDemande])) {
         return false;
     }
 
-    // Suppression de la ligne.
     unset($_SESSION["panier"][$reference][$typeDemande]);
 
-    // Suppression de la référence si elle ne contient plus de ligne.
+    // Suppression de la référence si elle ne contient plus de lignes.
     if (empty($_SESSION["panier"][$reference])) {
         unset($_SESSION["panier"][$reference]);
     }
+
+    // Invalidation de la confirmation.
+    supprimerConfirmationCommande();
 
     return true;
 }
@@ -128,6 +150,9 @@ function supprimerLignePanier(
 function viderPanier(): void
 {
     $_SESSION["panier"] = [];
+
+    // Suppression de toute confirmation restante.
+    supprimerConfirmationCommande();
 }
 /**
  * Vérifie la validité de toutes les lignes du panier.
@@ -220,4 +245,100 @@ function verifierPanier(PDO $pdo): array
     }
 
     return $erreursLignes;
+}
+
+/**
+ * Crée une confirmation à partir du panier actuel.
+ */
+function creerConfirmationCommande(
+    int $idUtilisateur,
+    int $idGroupe
+): array {
+    $panier = recupererPanier();
+
+    if (empty($panier)) {
+        throw new DomainException(
+            "Impossible de confirmer un panier vide."
+        );
+    }
+
+    if ($idUtilisateur <= 0 || $idGroupe <= 0) {
+        throw new InvalidArgumentException(
+            "L'utilisateur ou le groupe est invalide."
+        );
+    }
+
+    $_SESSION["confirmation_commande"] = [
+        "panier" => $panier,
+        "id_utilisateur" => $idUtilisateur,
+        "id_groupe" => $idGroupe
+    ];
+
+    return $_SESSION["confirmation_commande"];
+}
+/**
+ * Récupère la confirmation actuellement enregistrée.
+ */
+function recupererConfirmationCommande(): ?array
+{
+    return $_SESSION["confirmation_commande"] ?? null;
+}
+/**
+ * Vérifie si une confirmation existe en session.
+ */
+function confirmationCommandeExiste(): bool
+{
+    return recupererConfirmationCommande() !== null;
+}
+/**
+ * Supprime la confirmation de commande en session.
+ */
+function supprimerConfirmationCommande(): void
+{
+    unset($_SESSION["confirmation_commande"]);
+}
+/**
+ * Vérifie que la confirmation correspond toujours
+ * à l'utilisateur, au groupe et au panier actuel.
+ */
+function verifierConfirmationCommande(
+    int $idUtilisateur,
+    int $idGroupe
+): bool {
+    $confirmation = recupererConfirmationCommande();
+
+    // Vérification de l'existence de la confirmation.
+    if ($confirmation === null) {
+        return false;
+    }
+
+    // Vérification des identifiants.
+    if ($idUtilisateur <= 0 || $idGroupe <= 0) {
+        return false;
+    }
+
+    // Vérification de l'utilisateur.
+    if ($confirmation["id_utilisateur"] !== $idUtilisateur) {
+        return false;
+    }
+
+    // Vérification du groupe.
+    if ($confirmation["id_groupe"] !== $idGroupe) {
+        return false;
+    }
+
+    // Récupération du panier actuel.
+    $panier = recupererPanier();
+
+    // Vérification que le panier n'est pas vide.
+    if (empty($panier)) {
+        return false;
+    }
+
+    // Comparaison stricte avec le panier validé.
+    if ($confirmation["panier"] !== $panier) {
+        return false;
+    }
+
+    return true;
 }
