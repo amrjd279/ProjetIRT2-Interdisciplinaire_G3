@@ -1,9 +1,6 @@
 
 <?php
 
-<<<<<<< Updated upstream
-// Définition de la vue du catalogue
-=======
 // Chargement des modèles
 require_once __DIR__ . "/../models/composantModel.php";
 require_once __DIR__ . "/../models/commandeModel.php";
@@ -293,7 +290,6 @@ $composants = recupererComposants(
 
 
 // Définition de la vue à afficher
->>>>>>> Stashed changes
 $vue = __DIR__ . "/../views/catalogueView.php";
 
 
