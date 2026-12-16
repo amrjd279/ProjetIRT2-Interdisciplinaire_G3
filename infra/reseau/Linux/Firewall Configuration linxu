@@ -1,0 +1,10 @@
+
+Tout les protocoles bloqué sauf :
+
+Http    port:80     TCP 
+https   port:443    TCP 
+Ssh     port:22     TCP 
+DNS     port:53     UDP 
+DNS     port:53     TCP
+NTP     port:123    UDP 
+Mariadb port:3306	TCP

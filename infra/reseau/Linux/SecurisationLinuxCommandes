@@ -1,0 +1,15 @@
+
+# Sécuriser les mots de passes
+## Maria db
+
+user : stock_user
+mdp : M@r1aPasswd*
+
+## Utilisateur linux + Root
+
+user : user
+mdp : Lpsselcelc*
+
+user : root
+mdp : L1nux@dmin346!*
+
