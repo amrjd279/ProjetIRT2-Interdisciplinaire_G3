@@ -100,8 +100,8 @@ ProjetIRT2-Interdisciplinaire_G3/
 
 | Rôle | Membre | Responsabilités principales |
 |---|---|---|
-| DEV n°2 | JADDAD Amr | Conception des diagrammes MCD, MLD et du diagramme de cas d'utilisation, participation à la conception de la base de données et aide au développement du code selon l'architecture MVC |
-| DEV n°2 | WALLET Olivier | Conception et gestion de la base de données, développement de la majorité des fonctionnalités applicatives en architecture MVC |
+| DEV n°2 | JADDAD Amr | Conception des diagrammes MCD, MLD et du diagramme de cas d'utilisation, participation à la conception de la base de données et aide au développement du code selon l'architecture MVC procédural |
+| DEV n°2 | WALLET Olivier | Conception et gestion de la base de données, développement de la majorité des fonctionnalités applicatives en architecture MVC procédural |
 | SECU n°2 | DELMETZ Giuliano | Installation et configuration du serveur Linux, notamment les services web, réseau et sécurisation |
 | SECU n°1 | STEELANDT Bryan | Installation et configuration de Windows Server et configuration du switch Alcatel |
 
