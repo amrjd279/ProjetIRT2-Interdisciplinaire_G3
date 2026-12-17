@@ -43,3 +43,25 @@ function rechercherGroupeParId(PDO $pdo, int $idGroupe): ?array
 
     return $groupe !== false ? $groupe : null;
 }
+
+/**
+ * Récupère la liste de tous les groupes
+ * par ordre alphabétique.
+ */
+function recupererGroupes(PDO $pdo): array
+{
+    $sql = "
+        SELECT
+            id_groupe,
+            nom_groupe
+        FROM groupes
+        ORDER BY
+            nom_groupe ASC,
+            id_groupe ASC
+    ";
+
+    $requete = $pdo->prepare($sql);
+    $requete->execute();
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
