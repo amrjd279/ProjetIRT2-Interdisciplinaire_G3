@@ -61,49 +61,61 @@ function genererBonCommandePdf(
         throw new RuntimeException("Commande #{$idCommande} introuvable.");
     }
 
-    // 2. Récupération de la version ciblée (ou de la dernière version de la commande)
-    if ($idVersionSpecifique !== null) {
-        $sqlVersion = <<<SQL
-            SELECT
-                vc.id_version,
-                vc.id_commande,
-                vc.numero_version,
-                vc.id_auteur,
-                vc.date_creation AS date_version,
-                ua.nom AS auteur_nom,
-                ua.prenom AS auteur_prenom
-            FROM versions_commande vc
-            INNER JOIN utilisateurs ua ON ua.id_utilisateur = vc.id_auteur
-            WHERE vc.id_commande = :id_commande
-              AND vc.id_version = :id_version
-            LIMIT 1
-        SQL;
-        $stmtVersion = $pdo->prepare($sqlVersion);
-        $stmtVersion->execute([
-            ':id_commande' => $idCommande,
-            ':id_version'  => $idVersionSpecifique,
-        ]);
-    } else {
-        $sqlVersion = <<<SQL
-            SELECT
-                vc.id_version,
-                vc.id_commande,
-                vc.numero_version,
-                vc.id_auteur,
-                vc.date_creation AS date_version,
-                ua.nom AS auteur_nom,
-                ua.prenom AS auteur_prenom
-            FROM versions_commande vc
-            INNER JOIN utilisateurs ua ON ua.id_utilisateur = vc.id_auteur
-            WHERE vc.id_commande = :id_commande
-            ORDER BY vc.numero_version DESC, vc.id_version DESC
-            LIMIT 1
-        SQL;
-        $stmtVersion = $pdo->prepare($sqlVersion);
-        $stmtVersion->execute([':id_commande' => $idCommande]);
+    // Un bon définitif correspond uniquement à une commande réceptionnée.
+    if ($commande['statut_etat'] !== 'RECEPTIONNEE' || $commande['date_reception'] === null) {
+        throw new RuntimeException('La commande doit être réceptionnée avant de générer son bon.');
     }
 
+    // Identifier la version réellement réceptionnée, jamais simplement la dernière.
+    $stmtVersionReceptionnee = $pdo->prepare("
+        SELECT DISTINCT vc.id_version
+        FROM versions_commande vc
+        INNER JOIN lignes_commande lc ON lc.id_version = vc.id_version
+        INNER JOIN reservations r ON r.id_ligne = lc.id_ligne
+        WHERE vc.id_commande = :id_commande
+          AND r.date_liberation IS NOT NULL
+    ");
+    $stmtVersionReceptionnee->execute([':id_commande' => $idCommande]);
+    $versionsReceptionnees = $stmtVersionReceptionnee->fetchAll(PDO::FETCH_COLUMN);
+
+    if (count($versionsReceptionnees) !== 1) {
+        throw new RuntimeException('La version réceptionnée est introuvable ou incohérente.');
+    }
+
+    $idVersionReceptionnee = (int) $versionsReceptionnees[0];
+
+    if ($idVersionSpecifique !== null && $idVersionSpecifique !== $idVersionReceptionnee) {
+        throw new RuntimeException('La version demandée ne correspond pas à la version réceptionnée.');
+    }
+
+    $idVersionSpecifique = $idVersionReceptionnee;
+
+    // 2. Récupération de la version réceptionnée
+    $sqlVersion = <<<SQL
+        SELECT
+            vc.id_version,
+            vc.id_commande,
+            vc.numero_version,
+            vc.id_auteur,
+            vc.date_creation AS date_version,
+            ua.nom AS auteur_nom,
+            ua.prenom AS auteur_prenom
+        FROM versions_commande vc
+        INNER JOIN utilisateurs ua ON ua.id_utilisateur = vc.id_auteur
+        WHERE vc.id_commande = :id_commande
+          AND vc.id_version = :id_version
+        LIMIT 1
+    SQL;
+    $stmtVersion = $pdo->prepare($sqlVersion);
+    $stmtVersion->execute([
+        ':id_commande' => $idCommande,
+        ':id_version' => $idVersionSpecifique
+    ]);
+
     $version = $stmtVersion->fetch(PDO::FETCH_ASSOC);
+    if (!$version) {
+        throw new RuntimeException('La version réceptionnée est introuvable.');
+    }
 
     // 3. Récupération des lignes de commande associées à la version trouvée
     $lignes = [];
@@ -130,18 +142,22 @@ function genererBonCommandePdf(
         $lignes = $stmtLignes->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    if (empty($lignes)) {
+        throw new RuntimeException('La version réceptionnée ne contient aucune ligne.');
+    }
+
     // 4. Préparation du dossier et du nom de fichier
     $dossierNormalise = rtrim($dossierSortie, '/\\');
-    if (!is_dir($dossierNormalise) && !mkdir($dossierNormalise, 0775, true) && !is_dir($dossierNormalise)) {
+    if (!is_dir($dossierNormalise) && !@mkdir($dossierNormalise, 0750, true) && !is_dir($dossierNormalise)) {
         throw new RuntimeException("Impossible de créer le dossier de sortie : {$dossierNormalise}");
     }
 
     $numVersionLabel = $version ? 'v' . (int) $version['numero_version'] : 'v0';
-    $nomFichier = sprintf('bon_commande_%d_%s_%s.pdf', $idCommande, $numVersionLabel, date('Ymd_His'));
+    $nomFichier = sprintf('bon_commande_%d_%s_%s_%s.pdf', $idCommande, $numVersionLabel, date('Ymd_His'), bin2hex(random_bytes(6)));
     $cheminComplet = $dossierNormalise . DIRECTORY_SEPARATOR . $nomFichier;
 
     // 5. Construction du HTML sécurisé (échappement XSS via htmlspecialchars)
-    $esc = static fn(?string $val): string => htmlspecialchars((string) ($val ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $esc = static fn($val): string => htmlspecialchars((string) ($val ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
     $numeroBon = 'CMD-' . str_pad((string) $commande['id_commande'], 5, '0', STR_PAD_LEFT);
     $groupeNom = $esc($commande['nom_groupe']);
@@ -199,6 +215,9 @@ function genererBonCommandePdf(
         }
     }
 
+    $dateGeneration = $esc(date('Y-m-d H:i:s'));
+    $nomFichierHtml = $esc($nomFichier);
+
     $html = <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
@@ -206,7 +225,8 @@ function genererBonCommandePdf(
 <meta charset="UTF-8">
 <style>
     body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1f2937; margin: 24px; }
-    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 18px; }
+    .header { display: table; width: 100%; border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 18px; }
+    .header > div { display: table-cell; vertical-align: top; }
     .title { font-size: 20px; font-weight: bold; color: #111827; }
     .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
     .meta-table td { padding: 6px 8px; border: 1px solid #d1d5db; vertical-align: top; }
@@ -272,7 +292,7 @@ function genererBonCommandePdf(
     </table>
 
     <div class="footer">
-        Document généré le {$esc(date('Y-m-d H:i:s'))} — Fichier : {$esc($nomFichier)}
+        Document généré le {$dateGeneration} — Fichier : {$nomFichierHtml}
     </div>
 </body>
 </html>
@@ -289,8 +309,22 @@ HTML;
     $dompdf->render();
 
     $pdfContent = $dompdf->output();
-    if ($pdfContent === '' || file_put_contents($cheminComplet, $pdfContent) === false) {
-        throw new RuntimeException("Échec de l’écriture du fichier PDF : {$cheminComplet}");
+    $cheminTemporaire = $cheminComplet . '.tmp';
+    if ($pdfContent === '') {
+        throw new RuntimeException('Le rendu PDF est vide.');
+    }
+
+    try {
+        $octetsEcrits = @file_put_contents($cheminTemporaire, $pdfContent, LOCK_EX);
+
+        if ($octetsEcrits !== strlen($pdfContent) || !@rename($cheminTemporaire, $cheminComplet)) {
+            throw new RuntimeException("Échec de l’écriture du fichier PDF : {$cheminComplet}");
+        }
+    } catch (Throwable $exception) {
+        if (is_file($cheminTemporaire)) {
+            @unlink($cheminTemporaire);
+        }
+        throw $exception;
     }
 
     // 7. Enregistrement optionnel dans `documents_commande`

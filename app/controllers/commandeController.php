@@ -4,6 +4,7 @@
 require_once __DIR__ . "/../models/utilisateurModel.php";
 require_once __DIR__ . "/../models/commandeModel.php";
 require_once __DIR__ . "/../models/modificationCommandeModel.php";
+require_once __DIR__ . "/../models/documentCommandeModel.php";
 
 
 // Vérification de l'authentification.
@@ -61,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $actionPost = $_POST["action"] ?? null;
-    $actionsTraitement = ["confirmer_acceptation", "confirmer_refus"];
+    $actionsTraitement = ["confirmer_acceptation", "confirmer_refus", "confirmer_retrait"];
     $actionsModification = [
         "commencer_modification",
         "enregistrer_remplacement",
@@ -77,15 +78,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         "confirmer_refus_proposition"
     ];
     $actionsMagasinier = array_merge($actionsTraitement, $actionsModification);
+    $actionsCommunes = ["generer_bon_commande"];
 
-    if (!in_array($actionPost, array_merge($actionsMagasinier, $actionsClient), true)) {
+    if (!in_array($actionPost, array_merge($actionsMagasinier, $actionsClient, $actionsCommunes), true)) {
         http_response_code(400);
         exit("Action invalide.");
     }
 
     // Interdiction de traiter une action appartenant à l'autre rôle.
-    if (($role === "CLIENT" && !in_array($actionPost, $actionsClient, true))
-        || ($role === "MAGASINIER" && !in_array($actionPost, $actionsMagasinier, true))) {
+    if (($role === "CLIENT" && !in_array($actionPost, array_merge($actionsClient, $actionsCommunes), true))
+        || ($role === "MAGASINIER" && !in_array($actionPost, array_merge($actionsMagasinier, $actionsCommunes), true))) {
         http_response_code(403);
         exit("Accès interdit.");
     }
@@ -156,6 +158,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     unset($_SESSION["message_commande"], $_SESSION["erreur_commande"]);
 
+    // Nouvelle tentative de génération, sans modifier la commande ni le stock.
+    if ($actionPost === "generer_bon_commande") {
+        try {
+            genererBonCommandePourCommande($pdo, $idUtilisateur, $idCommande);
+            $_SESSION["message_commande"] = "Le bon de commande PDF est disponible.";
+        } catch (DomainException $exception) {
+            $_SESSION["erreur_commande"] = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log("[Génération bon PDF] " . $exception->getMessage());
+            $_SESSION["erreur_commande"] =
+                "Le bon PDF n'a pas pu être généré. Veuillez réessayer.";
+        }
+
+        header("Location: " . $urlCommande, true, 303);
+        exit;
+    }
+
     // Décision du client : seul le modèle contrôle et verrouille
     // le groupe propriétaire, la version active et le statut réel.
     if (in_array($actionPost, $actionsClient, true)) {
@@ -181,6 +200,40 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         // Après un refus : V1 redevient active. Après acceptation :
         // la version réservée devient active. Aucun numéro imposé dans l'URL.
+        header("Location: " . $urlCommande, true, 303);
+        exit;
+    }
+
+    // Confirmation définitive du retrait par le magasinier.
+    if ($actionPost === "confirmer_retrait") {
+        try {
+            confirmerRetraitCommande($pdo, $idUtilisateur, $idCommande, $idVersionAttendue);
+
+            $_SESSION["message_commande"] =
+                "Le retrait a été confirmé. La commande est réceptionnée.";
+
+            // Le retrait est déjà validé en base. Un échec du PDF ne doit
+            // jamais annuler le retrait ou déclencher une seconde sortie de stock.
+            try {
+                genererBonCommandePourCommande(
+                    $pdo, $idUtilisateur, $idCommande, $idVersionAttendue
+                );
+                $_SESSION["message_commande"] .= " Le bon de commande est disponible.";
+            } catch (Throwable $exceptionPdf) {
+                error_log("[Bon PDF après retrait] " . $exceptionPdf->getMessage());
+                $_SESSION["erreur_commande"] =
+                    "Le retrait est enregistré, mais le bon PDF n'a pas pu être généré. "
+                    . "Vous pouvez réessayer depuis la commande.";
+            }
+
+        } catch (DomainException $exception) {
+            $_SESSION["erreur_commande"] = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log("[Confirmation retrait] " . $exception->getMessage());
+            $_SESSION["erreur_commande"] =
+                "Une erreur est survenue lors de la confirmation du retrait.";
+        }
+
         header("Location: " . $urlCommande, true, 303);
         exit;
     }
@@ -305,15 +358,17 @@ $actionsMagasinierGET = [
     "demander_acceptation",
     "demander_refus",
     "modifier",
-    "confirmer_modification"
+    "confirmer_modification",
+    "demander_retrait"
 ];
 $actionsClientGET = [
     "demander_acceptation_proposition",
     "demander_refus_proposition"
 ];
+$actionsCommunesGET = ["telecharger_bon_commande"];
 
 if ($action !== null && (
-    !in_array($action, array_merge($actionsMagasinierGET, $actionsClientGET), true)
+    !in_array($action, array_merge($actionsMagasinierGET, $actionsClientGET, $actionsCommunesGET), true)
     || !array_key_exists("id_commande", $_GET)
 )) {
     http_response_code(400);
@@ -321,8 +376,8 @@ if ($action !== null && (
 }
 
 if ($action !== null && (
-    ($role === "CLIENT" && !in_array($action, $actionsClientGET, true))
-    || ($role === "MAGASINIER" && !in_array($action, $actionsMagasinierGET, true))
+    ($role === "CLIENT" && !in_array($action, array_merge($actionsClientGET, $actionsCommunesGET), true))
+    || ($role === "MAGASINIER" && !in_array($action, array_merge($actionsMagasinierGET, $actionsCommunesGET), true))
 )) {
     http_response_code(403);
     exit("Accès interdit.");
@@ -344,6 +399,52 @@ if (array_key_exists("id_commande", $_GET)) {
     if ($idCommande === false) {
         http_response_code(400);
         exit("L'identifiant de la commande est invalide.");
+    }
+
+    // Téléchargement sécurisé du bon de la version réceptionnée.
+    if ($action === "telecharger_bon_commande") {
+        $idUtilisateurPdf = filter_var(
+            $utilisateur["id_utilisateur"] ?? null,
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1, "max_range" => 2147483647]]
+        );
+
+        if ($idUtilisateurPdf === false) {
+            http_response_code(403);
+            exit("Accès interdit.");
+        }
+
+        try {
+            $document = recupererBonCommandeDisponible(
+                $pdo, $idUtilisateurPdf, $idCommande
+            );
+
+            if ($document === null) {
+                http_response_code(404);
+                exit("Le bon de commande PDF n'est pas disponible.");
+            }
+
+            $flux = @fopen($document["chemin_fichier"], "rb");
+            if ($flux === false) {
+                http_response_code(404);
+                exit("Le fichier PDF est introuvable.");
+            }
+        } catch (DomainException $exception) {
+            http_response_code(403);
+            exit("Accès au bon de commande interdit.");
+        } catch (Throwable $exception) {
+            error_log("[Téléchargement bon PDF] " . $exception->getMessage());
+            http_response_code(500);
+            exit("Impossible de télécharger le bon PDF.");
+        }
+
+        header("Content-Type: application/pdf");
+        header('Content-Disposition: attachment; filename="' . $document["nom_fichier"] . '"');
+        header("Cache-Control: private, no-store");
+        header("X-Content-Type-Options: nosniff");
+        fpassthru($flux);
+        fclose($flux);
+        exit;
     }
 
     // Validation du numéro de version demandé.
@@ -538,6 +639,43 @@ if (array_key_exists("id_commande", $_GET)) {
         return;
     }
 
+    // Préparation de la confirmation en lecture seule.
+    if ($action === "demander_retrait") {
+        if (!$estVersionActive || !$actionsDisponibles["confirmer_retrait"]) {
+            $_SESSION["erreur_commande"] =
+                "Cette commande ne peut pas être réceptionnée actuellement.";
+
+            header("Location: index.php?page=commande&id_commande=" . $idCommande, true, 303);
+            exit;
+        }
+
+        $erreurRetrait = null;
+
+        try {
+            $reservationsRetrait = recupererReservationsCommandePourRetrait($pdo, $idCommande);
+            // Contrôler aussi les lignes brutes, indépendamment du catalogue.
+            $lignesRetrait = recupererLignesInitialesModification(
+                $pdo, (int) $versionConsultee["id_version"]
+            );
+            $composantsRetrait = verifierReservationsPourRetrait(
+                $lignesRetrait,
+                $reservationsRetrait,
+                (int) $versionConsultee["id_version"]
+            );
+
+            verifierStocksPourRetrait($pdo, $composantsRetrait);
+        } catch (DomainException $exception) {
+            $erreurRetrait = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log("[Préparation retrait] " . $exception->getMessage());
+            $erreurRetrait = "Impossible de vérifier les réservations de cette commande.";
+        }
+
+        $vue = __DIR__ . "/../views/confirmationRetraitView.php";
+        require __DIR__ . "/../views/layoutView.php";
+        return;
+    }
+
     // Affichage de la confirmation uniquement si la commande est acceptable.
     if ($action === "demander_acceptation") {
         if (!$estVersionActive || !$actionsDisponibles["accepter"]) {
@@ -717,6 +855,32 @@ if (array_key_exists("id_commande", $_GET)) {
     $messageCommande = $_SESSION["message_commande"] ?? null;
 
     unset($_SESSION["message_commande"]);
+
+    // Le bon PDF est accessible uniquement sur la version réceptionnée.
+    $accesBonCommande = false;
+    $bonCommandeDisponible = null;
+
+    if ($estVersionActive && $commande["etat"] === "RECEPTIONNEE") {
+        $idUtilisateurPdf = filter_var(
+            $utilisateur["id_utilisateur"] ?? null,
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1, "max_range" => 2147483647]]
+        );
+
+        if ($idUtilisateurPdf !== false) {
+            try {
+                verifierAccesBonCommande($pdo, $idUtilisateurPdf, $idCommande);
+                $accesBonCommande = true;
+                $bonCommandeDisponible = recupererBonCommandeDisponible(
+                    $pdo, $idUtilisateurPdf, $idCommande
+                );
+            } catch (DomainException $exception) {
+                $accesBonCommande = false;
+            } catch (Throwable $exception) {
+                error_log("[Consultation bon PDF] " . $exception->getMessage());
+            }
+        }
+    }
 
     // Chargement de la vue détaillée.
     $vue = __DIR__ . "/../views/detailCommandeView.php";

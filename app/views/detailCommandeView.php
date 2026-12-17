@@ -524,7 +524,7 @@ $nomCreateur =
         "accepter" => true,
         "modifier" => true,
         "refuser" => true,
-        "confirmer_retrait" => false,
+        "confirmer_retrait" => true,
         "accepter_proposition" => true,
         "refuser_proposition" => true
     ];
@@ -601,11 +601,33 @@ $nomCreateur =
         <?php elseif ($afficherActionRetrait): ?>
             <p>Cette commande est en attente de retrait.</p>
             <div class="boutons-actions-commande">
-                <button type="button" class="bouton bouton-principal"
-                    <?= !$traitementsDisponibles["confirmer_retrait"] ? "disabled" : "" ?>>
-                    Confirmer le retrait
-                </button>
+                <?php if ($traitementsDisponibles["confirmer_retrait"]): ?>
+                    <a class="bouton bouton-principal"
+                        href="index.php?page=commande&amp;id_commande=<?= (int) $commande["id_commande"] ?>&amp;version=<?= (int) $versionConsultee["numero_version"] ?>&amp;action=demander_retrait">
+                        Confirmer le retrait
+                    </a>
+                <?php endif; ?>
             </div>
+        <?php elseif ($etatCommande === "RECEPTIONNEE" && !empty($accesBonCommande)): ?>
+            <p>Cette commande a été réceptionnée.</p>
+            <div class="boutons-actions-commande">
+                <?php if ($bonCommandeDisponible !== null): ?>
+                    <a class="bouton bouton-principal"
+                        href="index.php?page=commande&amp;id_commande=<?= (int) $commande["id_commande"] ?>&amp;action=telecharger_bon_commande">
+                        Télécharger le bon de commande (PDF)
+                    </a>
+                <?php else: ?>
+                    <form method="POST" action="index.php?page=commande" class="formulaire-ouverture-modification">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION["csrf_token"] ?? "", ENT_QUOTES, "UTF-8") ?>">
+                        <input type="hidden" name="action" value="generer_bon_commande">
+                        <input type="hidden" name="id_commande" value="<?= (int) $commande["id_commande"] ?>">
+                        <button type="submit" class="bouton bouton-principal">Générer le bon PDF</button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <?php if ($bonCommandeDisponible === null): ?>
+                <p class="message-information">Le bon PDF n'est pas encore disponible.</p>
+            <?php endif; ?>
         <?php else: ?>
             <div class="message-information">
                 <?php if ($etatCommande === "EN_ATTENTE_MAGASINIER"): ?>
