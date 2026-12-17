@@ -1,0 +1,569 @@
+/* ========================================
+   COMMANDES CLIENTS - CONTENEUR PRINCIPAL
+   ======================================== */
+
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) {
+    width: 100%;
+    min-width: 0;
+    margin-top: 25px;
+}
+
+
+/* ========================================
+   COMMANDES CLIENTS - RECHERCHE ET FILTRES
+   ======================================== */
+
+/* Organisation du formulaire */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+    background-color: var(--color-white);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+
+/* Positionnement des libellés */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="numero_commande"] {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="groupe"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="statut"] {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="tri"] {
+    grid-column: 4;
+    grid-row: 1;
+}
+
+
+/* Champ de recherche par numéro */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--color-text);
+
+    background-color: var(--color-white);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+
+/* Mise en évidence du champ sélectionné */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) input[type="number"]:focus {
+    outline: none;
+    border-color: #64748b;
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.15);
+}
+
+
+/* Positionnement des champs */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#numero_commande, [name="numero_commande"]) {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#groupe, [name="groupe"]) {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#statut, [name="statut"]) {
+    grid-column: 3;
+    grid-row: 2;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#tri, [name="tri"]) {
+    grid-column: 4;
+    grid-row: 2;
+}
+
+
+/* Positionnement des boutons */
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) button[type="submit"] {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+    width: auto;
+}
+
+:is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) .bouton-secondaire {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    width: auto;
+}
+
+
+/* ========================================
+   COMMANDES CLIENTS - RÉSULTATS
+   ======================================== */
+
+/* Nombre total de commandes trouvées */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .nombre-commandes {
+    margin-bottom: 15px;
+
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+
+/* Message d'absence de résultats */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .message-information {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    background-color: #eff6ff;
+    color: #1e40af;
+
+    border: 1px solid #93c5fd;
+    border-left: 4px solid #2563eb;
+    border-radius: 6px;
+}
+
+
+/* ========================================
+   COMMANDES CLIENTS - TABLEAU
+   ======================================== */
+
+/* Conteneur défilable du tableau */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .conteneur-table-commandes {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 20px;
+
+    overflow-x: auto;
+
+    background-color: var(--color-white);
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+
+/* Dimensions du tableau */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes {
+    width: 100%;
+    min-width: 750px;
+    margin: 0;
+}
+
+
+/* Numéros de commande */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes td:first-child {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+
+/* Dates de création */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes td:nth-child(3) {
+    white-space: nowrap;
+}
+
+
+/* Alignement des statuts et des actions */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes th:nth-child(4),
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes td:nth-child(4),
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes th:nth-child(5),
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes td:nth-child(5) {
+    text-align: center;
+}
+
+
+/* Boutons du tableau */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes .bouton {
+    min-width: 95px;
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   COMMANDES CLIENTS - PAGINATION
+   ======================================== */
+
+/* Informations sur les résultats affichés */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .information-pagination {
+    margin-top: 20px;
+    margin-bottom: 15px;
+
+    font-size: 14px;
+    text-align: center;
+    color: #64748b;
+}
+
+
+/* Conteneur de navigation */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-top: 15px;
+    margin-bottom: 25px;
+}
+
+
+/* Dimensions des boutons de pagination */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    min-height: 42px;
+    padding: 10px 14px;
+
+    white-space: nowrap;
+}
+
+
+/* Page actuellement sélectionnée */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination-active,
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination-active:hover {
+    background-color: var(--color-header);
+    color: var(--color-white);
+
+    border-color: var(--color-header);
+
+    font-weight: 600;
+    cursor: default;
+}
+
+
+/* Boutons indisponibles */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination-desactivee,
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination-desactivee:hover {
+    background-color: #f1f5f9;
+    color: #94a3b8;
+
+    border-color: #e2e8f0;
+
+    cursor: not-allowed;
+}
+
+
+/* Séparateurs entre les numéros de pages */
+:is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination-separateur {
+    padding: 0 4px;
+
+    font-size: 14px;
+    color: #64748b;
+
+    user-select: none;
+}
+
+
+/* ========================================
+   COMMANDES CLIENTS - RESPONSIVE
+   ======================================== */
+
+/* Tablettes et petits ordinateurs */
+@media (max-width: 1200px) {
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Deuxième rangée de libellés */
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="statut"] {
+        grid-column: 1;
+        grid-row: 3;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label[for="tri"] {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    /* Deuxième rangée de champs */
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#statut, [name="statut"]) {
+        grid-column: 1;
+        grid-row: 4;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#tri, [name="tri"]) {
+        grid-column: 2;
+        grid-row: 4;
+    }
+
+    /* Boutons du formulaire */
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) button[type="submit"] {
+        grid-column: 1;
+        grid-row: 5;
+        width: 100%;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) .bouton-secondaire {
+        grid-column: 2;
+        grid-row: 5;
+        width: 100%;
+    }
+}
+
+
+/* Smartphones */
+@media (max-width: 768px) {
+
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) {
+        margin-top: 20px;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) {
+        gap: 10px;
+    }
+
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .table-commandes {
+        min-width: 700px;
+        font-size: 13px;
+    }
+
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .message-information {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination {
+        gap: 6px;
+    }
+}
+
+
+/* Petits smartphones */
+@media (max-width: 480px) {
+
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) {
+        margin-top: 15px;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Réinitialisation du positionnement Grid */
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) label,
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#numero_commande, [name="numero_commande"]),
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#groupe, [name="groupe"]),
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#statut, [name="statut"]),
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) :is(#tri, [name="tri"]),
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) button[type="submit"],
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) .bouton-secondaire {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    /* Dimensions des champs */
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) input[type="number"],
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) select {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    :is(.liste-commandes .formulaire-recherche, .formulaire-recherche:has(input[name="numero_commande"])) .bouton {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* Informations de pagination */
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .information-pagination {
+        font-size: 13px;
+    }
+
+    /* Boutons de pagination */
+    :is(.liste-commandes, section:has(> form.formulaire-recherche input[name="numero_commande"])) .pagination .bouton {
+        min-width: 44px;
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: 13px;
+    }
+}
+
+    /* Disposition finale des filtres du magasinier */
+    .liste-commandes .formulaire-recherche {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: end;
+        gap: 12px 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+        background: var(--color-white);
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .liste-commandes .formulaire-recherche label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-text);
+    }
+
+    .liste-commandes .formulaire-recherche label[for="numero_commande"] {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .liste-commandes .formulaire-recherche label[for="groupe"] {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .liste-commandes .formulaire-recherche label[for="statut"] {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .liste-commandes .formulaire-recherche label[for="tri"] {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .liste-commandes .formulaire-recherche input[type="number"],
+    .liste-commandes .formulaire-recherche select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 10px 12px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--color-text);
+        background: var(--color-white);
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+    }
+
+    .liste-commandes .formulaire-recherche #numero_commande,
+    .liste-commandes .formulaire-recherche [name="numero_commande"] {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .liste-commandes .formulaire-recherche #groupe,
+    .liste-commandes .formulaire-recherche [name="groupe"] {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .liste-commandes .formulaire-recherche #statut,
+    .liste-commandes .formulaire-recherche [name="statut"] {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    .liste-commandes .formulaire-recherche #tri,
+    .liste-commandes .formulaire-recherche [name="tri"] {
+        grid-column: 4;
+        grid-row: 2;
+    }
+
+    .liste-commandes .formulaire-recherche button[type="submit"] {
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: start;
+        width: auto;
+    }
+
+    .liste-commandes .formulaire-recherche a.bouton-secondaire {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: start;
+        width: auto;
+        height: 42px;
+    }
+
+    @media (max-width: 1200px) {
+        .liste-commandes .formulaire-recherche {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .liste-commandes .formulaire-recherche label[for="statut"],
+        .liste-commandes .formulaire-recherche #statut,
+        .liste-commandes .formulaire-recherche [name="statut"] {
+            grid-column: 1;
+        }
+
+        .liste-commandes .formulaire-recherche label[for="tri"],
+        .liste-commandes .formulaire-recherche #tri,
+        .liste-commandes .formulaire-recherche [name="tri"] {
+            grid-column: 2;
+        }
+
+        .liste-commandes .formulaire-recherche label[for="statut"] {
+            grid-row: 3;
+        }
+
+        .liste-commandes .formulaire-recherche #statut,
+        .liste-commandes .formulaire-recherche [name="statut"] {
+            grid-row: 4;
+        }
+
+        .liste-commandes .formulaire-recherche label[for="tri"] {
+            grid-row: 3;
+        }
+
+        .liste-commandes .formulaire-recherche #tri,
+        .liste-commandes .formulaire-recherche [name="tri"] {
+            grid-row: 4;
+        }
+
+        .liste-commandes .formulaire-recherche button[type="submit"] {
+            grid-column: 1;
+            grid-row: 5;
+            width: 100%;
+        }
+
+        .liste-commandes .formulaire-recherche a.bouton-secondaire {
+            grid-column: 2;
+            grid-row: 5;
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 580px) {
+        .liste-commandes .formulaire-recherche {
+            grid-template-columns: 1fr;
+        }
+
+        .liste-commandes .formulaire-recherche label,
+        .liste-commandes .formulaire-recherche input,
+        .liste-commandes .formulaire-recherche select,
+        .liste-commandes .formulaire-recherche button,
+        .liste-commandes .formulaire-recherche a.bouton-secondaire {
+            grid-column: 1;
+            grid-row: auto;
+            width: 100%;
+        }
+
+        .liste-commandes .formulaire-recherche input,
+        .liste-commandes .formulaire-recherche select {
+            min-height: 44px;
+            font-size: 16px;
+        }
+    }

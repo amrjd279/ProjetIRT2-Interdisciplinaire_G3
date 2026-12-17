@@ -1,0 +1,27 @@
+/* ========================================
+   COMMANDES - CONFIRMATION DU REFUS
+   ======================================== */
+
+.confirmation-refus .avertissement-refus {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    background-color: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    border-left: 4px solid #dc2626;
+    border-radius: 6px;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.confirmation-refus .boutons-actions-commande {
+    justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+    .confirmation-refus .avertissement-refus {
+        padding: 12px;
+        font-size: 13px;
+    }
+}
+

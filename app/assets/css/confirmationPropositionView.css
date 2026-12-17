@@ -1,0 +1,345 @@
+/* ==================================================
+   COMMANDES - MODIFICATION ET CONFIRMATION
+   ================================================== */
+
+.detail-commande .formulaire-ouverture-modification {
+    display: flex;
+    margin: 0;
+}
+
+.modification-commande {
+    --modification-accent: #1d4ed8;
+}
+
+.modification-commande .modification-libelle {
+    display: block;
+    margin-bottom: 5px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.modification-commande .modification-designation {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.modification-commande .modification-composant {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.modification-commande .modification-composant .type-demande {
+    justify-self: start;
+    max-width: 100%;
+    white-space: normal;
+}
+
+/* Sélection d'un remplacement */
+
+.modification-commande .modification-ligne-selectionnee {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(100px, auto);
+    gap: 16px;
+    align-items: start;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.modification-commande .formulaire-recherche-remplacement {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modification-commande .champ-recherche-remplacement {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+
+.modification-commande .champ-recherche-remplacement label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.modification-commande .champ-recherche-remplacement input,
+.modification-commande .champ-recherche-remplacement select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.modification-commande .champ-recherche-remplacement input:focus,
+.modification-commande .champ-recherche-remplacement select:focus {
+    outline: none;
+    border-color: #64748b;
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, .15);
+}
+
+.modification-commande .formulaire-recherche-remplacement .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+/* Tableaux de la proposition et des remplacements */
+
+.modification-commande .table-modification {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+}
+
+.modification-commande .table-modification th,
+.modification-commande .table-modification td {
+    min-width: 0;
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.modification-commande .table-proposition-modification:not(.table-composants-remplacement) th:nth-child(3),
+.modification-commande .table-proposition-modification .cellule-quantite-modification,
+.modification-commande .table-composants-remplacement th:nth-child(4),
+.modification-commande .table-composants-remplacement .cellule-quantite-modification {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.modification-commande .table-proposition-modification th:nth-child(4) {
+    text-align: center;
+}
+
+.modification-commande .table-modification .cellule-actions-modification {
+    min-width: 126px;
+}
+
+.modification-commande .table-modification .ligne-proposition-remplacee {
+    background-color: #f0f7ff;
+}
+
+.modification-commande .table-modification .ligne-proposition-remplacee:hover {
+    background-color: #eaf3ff;
+}
+
+.modification-commande .type-proposition-remplacee {
+    background-color: #dbeafe;
+    color: var(--modification-accent);
+}
+
+.modification-commande .boutons-ligne-modification {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.modification-commande .boutons-ligne-modification .bouton,
+.modification-commande .cellule-actions-modification form .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    font-size: 13px;
+    padding: 8px 12px;
+    white-space: normal;
+}
+
+.modification-commande .bouton-annuler-remplacement {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.modification-commande .bouton-annuler-remplacement:hover {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.modification-commande .actions-proposition .boutons-actions-commande {
+    justify-content: flex-end;
+}
+
+/* Responsive : les colonnes deviennent des lignes étiquetées.
+   Les quantités et les actions restent visibles sans défilement horizontal. */
+
+@media (max-width: 1100px) {
+
+    .modification-commande .formulaire-recherche-remplacement {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .modification-commande .conteneur-table-modification {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .modification-commande .table-modification,
+    .modification-commande .table-modification tbody,
+    .modification-commande .table-modification tr {
+        display: block;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Les en-têtes restent présents pour les lecteurs d'écran. */
+    .modification-commande .table-modification thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .modification-commande .table-modification tbody tr {
+        margin-bottom: 12px;
+        padding: 6px 12px;
+        background-color: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+
+    .modification-commande .table-modification tbody tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .modification-commande .table-modification tbody tr.ligne-proposition-remplacee {
+        background-color: #f0f7ff;
+        border-color: #bfdbfe;
+    }
+
+    .modification-commande .table-modification tbody tr.ligne-commande-erreur {
+        background-color: #fff7f7;
+        border-color: #fecaca;
+    }
+
+    .modification-commande .table-modification tbody td {
+        display: grid;
+        grid-template-columns: minmax(90px, 36%) minmax(0, 1fr);
+        align-items: start;
+        gap: 10px;
+        padding: 10px 0;
+        min-width: 0;
+        text-align: left;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modification-commande .table-modification tbody td::before {
+        content: attr(data-label);
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    /* Surcharge des alignements numériques du tableau sur mobile. */
+    .modification-commande .table-modification .cellule-quantite-modification {
+        text-align: left;
+    }
+
+    .modification-commande .table-modification .cellule-actions-modification {
+        grid-template-columns: minmax(0, 1fr);
+        min-width: 0;
+    }
+
+    .modification-commande .table-modification .cellule-actions-modification::before {
+        display: none;
+    }
+
+    .modification-commande .table-modification tbody td:last-child {
+        border-bottom: 0;
+    }
+
+    /* L'ancienne règle globale supprimait la bordure de toutes les cellules
+       de la dernière ligne ; ici seules les dernières cellules sont sans bordure. */
+    .modification-commande .table-modification tbody tr:last-child td:not(:last-child) {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .modification-commande .cellule-actions-modification form .bouton,
+    .modification-commande .boutons-ligne-modification .bouton {
+        min-height: 42px;
+    }
+
+    .modification-commande .boutons-ligne-modification > *,
+    .modification-commande .boutons-ligne-modification form .bouton {
+        flex: 1 1 120px;
+    }
+
+    .modification-commande .cellule-actions-modification form .bouton {
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .modification-commande .formulaire-recherche-remplacement {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .modification-commande .champ-recherche-remplacement input,
+    .modification-commande .champ-recherche-remplacement select {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    .modification-commande .formulaire-recherche-remplacement .bouton,
+    .modification-commande .boutons-actions-commande form .bouton {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .modification-commande .boutons-actions-commande {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .modification-commande .boutons-actions-commande > form,
+    .modification-commande .boutons-actions-commande > .bouton {
+        width: 100%;
+        flex: none;
+    }
+
+    .modification-commande .modification-ligne-selectionnee {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .modification-commande .table-modification tbody tr {
+        padding: 5px 10px;
+    }
+}
+
+@media (max-width: 480px) {
+    .detail-commande .formulaire-ouverture-modification,
+    .detail-commande .formulaire-ouverture-modification .bouton {
+        width: 100%;
+    }
+}

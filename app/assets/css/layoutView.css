@@ -1,0 +1,474 @@
+
+/* ========================================
+   VARIABLES
+   ======================================== */
+
+:root {
+    --color-header: #1e293b;
+    --color-sidebar: #0f172a;
+    --color-hover: #334155;
+    --color-background: #f8fafc;
+    --color-text: #1e293b;
+    --color-text-light: #cbd5e1;
+    --color-white: #ffffff;
+
+    --header-height: 70px;
+    --sidebar-width: 240px;
+}
+
+
+/* ========================================
+   STYLES GÉNÉRAUX
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+
+/* ========================================
+   EN-TÊTE
+   ======================================== */
+
+.header {
+    height: var(--header-height);
+    padding: 0 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background-color: var(--color-header);
+    color: var(--color-white);
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.user-info {
+    font-size: 14px;
+    color: var(--color-text-light);
+}
+
+
+/* ========================================
+   STRUCTURE PRINCIPALE
+   ======================================== */
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - var(--header-height));
+}
+
+
+/* ========================================
+   MENU LATÉRAL
+   ======================================== */
+
+.sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    padding: 20px 15px;
+
+    background-color: var(--color-sidebar);
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar li {
+    margin-bottom: 8px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px 18px;
+
+    color: var(--color-text-light);
+    text-decoration: none;
+    font-size: 15px;
+
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.sidebar a:hover {
+    background-color: var(--color-hover);
+    color: var(--color-white);
+}
+
+/* Page active */
+
+.sidebar a.active {
+    background-color: var(--color-hover);
+    color: var(--color-white);
+    font-weight: 600;
+}
+
+
+/* ========================================
+   CONTENU PRINCIPAL
+   ======================================== */
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 35px;
+}
+
+.content h2 {
+    margin-bottom: 15px;
+
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.content p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+/* ========================================
+   RESPONSIVE - TABLETTES
+   ======================================== */
+
+@media screen and (max-width: 1024px) {
+
+    :root {
+        --sidebar-width: 200px;
+    }
+
+    .content {
+        padding: 25px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE - SMARTPHONES
+   ======================================== */
+
+@media screen and (max-width: 768px) {
+
+    .header {
+        height: auto;
+        min-height: var(--header-height);
+        padding: 15px 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .header h1 {
+        font-size: 18px;
+    }
+
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .sidebar li {
+        flex: 1;
+        margin-bottom: 0;
+    }
+
+    .sidebar a {
+        padding: 12px;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 13px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    .content h2 {
+        font-size: 22px;
+    }
+}
+
+/* ========================================
+   DÉCONNEXION
+   ======================================== */
+
+.user-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logout-button {
+    padding: 8px 14px;
+
+    background-color: transparent;
+    color: var(--color-white);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    border: 1px solid var(--color-text-light);
+    border-radius: 6px;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.logout-button:hover {
+    background-color: var(--color-hover);
+}
+/* ========================================
+   TABLEAUX DES COMMANDES
+   ======================================== */
+
+.table-commandes {
+    width: 100%;
+    margin: 20px 0;
+
+    border-collapse: collapse;
+
+    font-size: 14px;
+    text-align: left;
+}
+
+.table-commandes th {
+    padding: 14px 15px;
+
+    background-color: #f1f5f9;
+    color: var(--color-text);
+
+    font-weight: 600;
+    white-space: nowrap;
+
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.table-commandes td {
+    padding: 14px 15px;
+
+    border-bottom: 1px solid #e2e8f0;
+
+    vertical-align: middle;
+}
+
+.table-commandes tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.table-commandes tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* ========================================
+   STATUTS DES COMMANDES
+   ======================================== */
+
+.statut {
+    display: inline-block;
+    padding: 6px 10px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    border-radius: 5px;
+
+    white-space: nowrap;
+}
+
+/* En attente du magasinier */
+
+.statut-attente-magasinier {
+    background-color: #fff7ed;
+    color: #c2410c;
+}
+
+/* En attente du client */
+
+.statut-attente-client {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* Commande acceptée */
+
+.statut-acceptee {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+/* Commande refusée */
+
+.statut-refusee {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Commande réceptionnée */
+
+.statut-receptionnee {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* Statut inconnu */
+
+.statut-inconnu {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+/* ========================================
+   BOUTONS
+   ======================================== */
+
+.bouton {
+    display: inline-block;
+    padding: 10px 16px;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    text-decoration: none;
+    text-align: center;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Bouton principal */
+
+.bouton-principal {
+    background-color: var(--color-header);
+    color: var(--color-white);
+}
+
+.bouton-principal:hover {
+    background-color: var(--color-hover);
+}
+
+/* Bouton secondaire */
+
+.bouton-secondaire {
+    background-color: var(--color-white);
+    color: var(--color-text);
+
+    border-color: #cbd5e1;
+}
+
+.bouton-secondaire:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+}
+
+/* Navigation au clavier */
+
+.bouton:focus-visible {
+    outline: 2px solid var(--color-hover);
+    outline-offset: 3px;
+}
+
+/* Apparence commune des messages */
+.catalogue .message-erreur,
+.catalogue .message-succes,
+.catalogue .message-information,
+.panier .message-erreur,
+.panier .message-succes,
+.panier .message-information {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    border: 1px solid;
+    border-left-width: 4px;
+    border-radius: 6px;
+}
+
+/* Message d'erreur */
+.catalogue .message-erreur,
+.panier .message-erreur {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+    border-left-color: #dc2626;
+    color: #991b1b;
+}
+
+/* Message de confirmation */
+.catalogue .message-succes,
+.panier .message-succes {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+    border-left-color: #16a34a;
+    color: #166534;
+}
+
+/* Message d'information */
+.catalogue .message-information,
+.panier .message-information {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+    border-left-color: #2563eb;
+    color: #1e40af;
+}
+/* Apparence commune des types de demande */
+.type-demande {
+    display: inline-block;
+
+    padding: 6px 12px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    border-radius: 6px;
+}
+
+/* Demande standard */
+.type-standard {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Demande de remplacement */
+.type-remplacement {
+    background-color: #fef3c7;
+    color: #92400e;
+}

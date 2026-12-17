@@ -8,7 +8,8 @@
 
     <title>Connexion - Magasin électronique</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/layoutView.css">
+    <link rel="stylesheet" href="assets/css/loginView.css">
 </head>
 
 <body class="login-page">
