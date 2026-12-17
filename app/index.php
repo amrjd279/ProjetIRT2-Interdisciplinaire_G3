@@ -1,4 +1,3 @@
-
 <?php
 
 // Démarrage de la session
@@ -15,7 +14,7 @@ $routes = [
     "catalogue"  => "catalogueController.php",
     "panier"     => "panierController.php",
     "commande"   => "commandeController.php",
-    "historique" => "historiqueController.php",
+    "mes_commandes" => "mesCommandesController.php",
     "login"      => "authController.php",
     "logout"     => "authController.php"
 ];
@@ -24,6 +23,17 @@ $routes = [
 // Récupération de la page demandée
 $page = $_GET["page"] ?? "accueil";
 
+
+// Les anciens liens vers l'historique du client renvoient à Mes commandes.
+// Aucune page ni aucun contrôleur Historique n'est chargé.
+if (
+    $page === "historique" &&
+    ($_SESSION["utilisateur"]["role"] ?? null) === "CLIENT" &&
+    ($_SERVER["REQUEST_METHOD"] ?? "") === "GET"
+) {
+    header("Location: index.php?page=mes_commandes", true, 303);
+    exit;
+}
 
 // Vérification de la route
 if (!is_string($page) || !isset($routes[$page])) {

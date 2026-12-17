@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -89,16 +88,9 @@
                         </li>
 
                         <li>
-                            <a href="index.php?page=commande"
-                               class="<?= $page === "commande" ? "active" : "" ?>">
+                            <a href="index.php?page=mes_commandes"
+                               class="<?= in_array($page, ["mes_commandes", "commande"], true) ? "active" : "" ?>">
                                 Mes commandes
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="index.php?page=historique"
-                               class="<?= $page === "historique" ? "active" : "" ?>">
-                                Historique
                             </a>
                         </li>
 
@@ -113,12 +105,6 @@
                             </a>
                         </li>
 
-                        <li>
-                            <a href="index.php?page=stock"
-                               class="<?= $page === "stock" ? "active" : "" ?>">
-                                Gestion du stock
-                            </a>
-                        </li>
 
                     <?php endif; ?>
 
