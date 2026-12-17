@@ -20,7 +20,7 @@ $nomCreateur =
     <!-- Navigation -->
     <div class="navigation-commande">
         <a
-            href="index.php?page=commande"
+            href="index.php?page=<?= $role === "CLIENT" ? "mes_commandes" : "commande" ?>"
             class="bouton bouton-secondaire"
         >
             Retour aux commandes

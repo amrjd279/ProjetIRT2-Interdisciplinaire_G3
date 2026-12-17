@@ -1,0 +1,37 @@
+/* ========================================
+   COMMANDES - CONFIRMATION D'ACCEPTATION
+   ======================================== */
+
+.confirmation-acceptation .table-lignes-commande {
+    min-width: 650px;
+}
+
+.confirmation-acceptation .table-lignes-commande th:nth-child(n+2),
+.confirmation-acceptation .table-lignes-commande td:nth-child(n+2) {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.confirmation-acceptation .avertissement-acceptation {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    background-color: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.confirmation-acceptation .boutons-actions-commande {
+    justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+    .confirmation-acceptation .avertissement-acceptation {
+        padding: 12px;
+        font-size: 13px;
+    }
+}
+

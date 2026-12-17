@@ -261,9 +261,9 @@
 
         <?php endif; ?>
 
-        <a href="index.php?page=historique"
-           class="bouton bouton-secondaire">
-            Voir l'historique complet
+        <a href="index.php?page=mes_commandes"
+        class="bouton bouton-secondaire">
+            Voir toutes mes commandes
         </a>
 
     </section>

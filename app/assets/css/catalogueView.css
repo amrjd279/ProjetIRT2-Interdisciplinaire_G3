@@ -1,0 +1,444 @@
+/* ========================================
+   CATALOGUE - RECHERCHE ET FILTRES
+   ======================================== */
+
+.catalogue {
+    margin-top: 25px;
+}
+
+/* Conteneur du formulaire de recherche */
+.formulaire-recherche {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto auto;
+    align-items: end;
+    gap: 12px 15px;
+
+    background-color: var(--color-white);
+    padding: 25px;
+    margin-bottom: 25px;
+
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Libellés des champs */
+.formulaire-recherche label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* Positionnement des libellés */
+.formulaire-recherche label[for="recherche"] {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.formulaire-recherche label[for="famille"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Champs de recherche et de filtrage */
+.formulaire-recherche input[type="search"],
+.formulaire-recherche select {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--color-text);
+
+    background-color: var(--color-white);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+/* Positionnement des champs */
+.formulaire-recherche input[type="search"] {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.formulaire-recherche select {
+    grid-column: 2;
+    grid-row: 2;
+    cursor: pointer;
+}
+
+/* Mise en évidence du champ sélectionné */
+.formulaire-recherche input[type="search"]:focus,
+.formulaire-recherche select:focus {
+    outline: none;
+    border-color: #64748b;
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.15);
+}
+
+/* Boutons du formulaire */
+.formulaire-recherche .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 42px;
+    padding: 10px 18px;
+
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.formulaire-recherche button[type="submit"] {
+    grid-column: 3;
+    grid-row: 2;
+    border: none;
+}
+
+.formulaire-recherche .bouton-secondaire {
+    grid-column: 4;
+    grid-row: 2;
+}
+/* ========================================
+   CATALOGUE - TABLEAU DES COMPOSANTS
+   ======================================== */
+
+/* Tableau principal */
+.table-catalogue {
+    width: 100%;
+    margin-top: 15px;
+    margin-bottom: 25px;
+
+    background-color: var(--color-white);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+
+    font-size: 14px;
+
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* En-tête du tableau */
+.table-catalogue th {
+    padding: 15px;
+
+    background-color: #f1f5f9;
+    color: var(--color-text);
+
+    font-weight: 600;
+    text-align: left;
+
+    border-bottom: 2px solid #e2e8f0;
+}
+
+/* Cellules du tableau */
+.table-catalogue td {
+    padding: 14px 15px;
+
+    color: var(--color-text);
+    vertical-align: middle;
+
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Suppression de la bordure de la dernière ligne */
+.table-catalogue tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Mise en évidence de la ligne survolée */
+.table-catalogue tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* Référence du composant */
+.table-catalogue td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Alignement des colonnes numériques et des actions */
+.table-catalogue th:nth-child(4),
+.table-catalogue td:nth-child(4),
+.table-catalogue th:nth-child(5),
+.table-catalogue td:nth-child(5),
+.table-catalogue th:nth-child(6),
+.table-catalogue td:nth-child(6) {
+    text-align: center;
+}
+
+/* Formulaire de sélection */
+.formulaire-selection {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Champ de quantité */
+.champ-quantite {
+    width: 112px;
+    height: 38px;
+    padding: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+    text-align: center;
+    color: var(--color-text);
+
+    background-color: var(--color-white);
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+/* Champ de quantité sélectionné */
+.champ-quantite:focus {
+    outline: none;
+    border-color: #64748b;
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.15);
+}
+
+/* Boutons du catalogue */
+.table-catalogue .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 38px;
+    padding: 8px 15px;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    border: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+/* ========================================
+   CATALOGUE - DISPONIBILITES
+   ======================================== */
+
+/* Apparence commune des indicateurs */
+.disponibilite {
+    display: inline-block;
+
+    min-width: 55px;
+    padding: 6px 12px;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+
+    border-radius: 6px;
+}
+
+/* Stock disponible */
+.stock-disponible {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+/* Stock faible */
+.stock-faible {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Rupture de stock */
+.stock-rupture {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+/* ========================================
+   CATALOGUE - DEMANDES DE REMPLACEMENT
+   ======================================== */
+
+/* Conteneur de la demande de remplacement */
+.demande-remplacement {
+    background-color: #fffbeb;
+
+    padding: 25px;
+    margin-bottom: 25px;
+
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #d97706;
+    border-radius: 10px;
+}
+
+/* Titre de la demande */
+.demande-remplacement h3 {
+    margin-bottom: 18px;
+
+    font-size: 20px;
+    color: #92400e;
+}
+
+/* Informations sur la demande */
+.demande-remplacement p {
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+/* Formulaire de confirmation */
+.formulaire-remplacement {
+    margin-top: 20px;
+}
+
+/* Groupe des types de remplacement */
+.formulaire-remplacement fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 0;
+    margin-bottom: 20px;
+
+    border: none;
+}
+
+/* Titre du groupe */
+.formulaire-remplacement legend {
+    margin-bottom: 12px;
+
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+/* Options de remplacement */
+.formulaire-remplacement label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 15px;
+
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text);
+
+    background-color: var(--color-white);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    cursor: pointer;
+}
+
+/* Survol d'une option */
+.formulaire-remplacement label:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+}
+
+/* Boutons radio */
+.formulaire-remplacement input[type="radio"] {
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+
+    accent-color: var(--color-header);
+    cursor: pointer;
+}
+
+/* Mise en évidence de l'option sélectionnée */
+.formulaire-remplacement label:has(input:checked) {
+    background-color: #eff6ff;
+    border-color: #3b82f6;
+}
+
+/* Boutons de confirmation et d'annulation */
+.formulaire-remplacement .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 40px;
+    padding: 10px 20px;
+    margin-right: 10px;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+}
+
+/* Bouton de confirmation */
+.formulaire-remplacement button[type="submit"] {
+    border: none;
+}
+/* ========================================
+   CATALOGUE - LIGNES DE DEMANDE
+   ======================================== */
+
+/* Conteneur des lignes générées */
+.lignes-demande {
+    background-color: var(--color-white);
+
+    padding: 25px;
+    margin-bottom: 25px;
+
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    overflow-x: auto;
+}
+
+/* Titre du tableau */
+.lignes-demande h3 {
+    margin-bottom: 15px;
+
+    font-size: 20px;
+    color: var(--color-text);
+}
+
+/* Tableau des lignes générées */
+.lignes-demande .table-commandes {
+    margin-top: 15px;
+    margin-bottom: 0;
+}
+
+/* Alignement des types et des quantités */
+.lignes-demande th:nth-child(3),
+.lignes-demande td:nth-child(3),
+.lignes-demande th:nth-child(4),
+.lignes-demande td:nth-child(4) {
+    text-align: center;
+}
+
+/* Références des composants */
+.lignes-demande td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ========================================
+   CATALOGUE - RESPONSIVE
+   ======================================== */
+
+/* Conteneur défilable du tableau */
+.conteneur-table-catalogue {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 15px;
+    margin-bottom: 25px;
+
+    overflow-x: auto;
+
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Dimensions minimales du tableau */
+.conteneur-table-catalogue .table-catalogue {
+    min-width: 800px;
+    margin: 0;
+
+    box-shadow: none;
+}

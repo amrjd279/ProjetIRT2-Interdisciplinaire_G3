@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -8,7 +7,50 @@
 
     <title>Magasin électronique</title>
 
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/layoutView.css">
+
+    <?php
+    $feuillesPage = [];
+
+    if ($page === "accueil") {
+        $feuillesPage[] = "accueilView.css";
+    } elseif ($page === "catalogue") {
+        $feuillesPage[] = "catalogueView.css";
+    } elseif ($page === "panier") {
+        $feuillesPage[] = "panierView.css";
+    } elseif ($page === "mes_commandes") {
+        $feuillesPage[] = "commandeView.css";
+        $feuillesPage[] = "mesCommandesView.css";
+    } elseif ($page === "commande" && isset($vue)) {
+        $nomVue = basename($vue);
+
+        if ($nomVue === "commandeView.php") {
+            $feuillesPage[] = "commandeView.css";
+        } elseif ($nomVue === "detailCommandeView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+        } elseif ($nomVue === "confirmationAcceptationView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+            $feuillesPage[] = "confirmationAcceptationView.css";
+        } elseif ($nomVue === "confirmationRefusView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+            $feuillesPage[] = "confirmationRefusView.css";
+        } elseif ($nomVue === "confirmationPropositionView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+            $feuillesPage[] = "confirmationPropositionView.css";
+        } elseif ($nomVue === "confirmationRetraitView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+            $feuillesPage[] = "confirmationRetraitView.css";
+        } elseif ($nomVue === "modificationCommandeView.php") {
+            $feuillesPage[] = "detailCommandeView.css";
+            $feuillesPage[] = "modificationCommandeView.css";
+        }
+    }
+    ?>
+
+    <?php foreach ($feuillesPage as $feuillePage): ?>
+        <link rel="stylesheet"
+              href="assets/css/<?= htmlspecialchars($feuillePage, ENT_QUOTES, "UTF-8") ?>">
+    <?php endforeach; ?>
 </head>
 
 <body>
@@ -89,16 +131,9 @@
                         </li>
 
                         <li>
-                            <a href="index.php?page=commande"
-                               class="<?= $page === "commande" ? "active" : "" ?>">
+                            <a href="index.php?page=mes_commandes"
+                               class="<?= in_array($page, ["mes_commandes", "commande"], true) ? "active" : "" ?>">
                                 Mes commandes
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="index.php?page=historique"
-                               class="<?= $page === "historique" ? "active" : "" ?>">
-                                Historique
                             </a>
                         </li>
 
@@ -113,12 +148,6 @@
                             </a>
                         </li>
 
-                        <li>
-                            <a href="index.php?page=stock"
-                               class="<?= $page === "stock" ? "active" : "" ?>">
-                                Gestion du stock
-                            </a>
-                        </li>
 
                     <?php endif; ?>
 

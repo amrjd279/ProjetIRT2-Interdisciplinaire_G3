@@ -1,0 +1,565 @@
+/* ==================================================
+   CONSULTATION DETAILLEE D'UNE COMMANDE
+   ================================================== */
+
+.detail-commande {
+    width: 100%;
+    min-width: 0;
+    margin-top: 25px;
+}
+
+/* Navigation */
+
+.detail-commande .navigation-commande {
+    margin-bottom: 25px;
+}
+
+/* En-tête */
+
+.detail-commande .entete-detail-commande {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.detail-commande .entete-detail-commande h2 {
+    margin: 0;
+}
+
+.detail-commande > p {
+    margin-bottom: 25px;
+}
+
+/* Conteneurs des différentes sections */
+
+.detail-commande .informations-commande,
+.detail-commande .versions-commande,
+.detail-commande .lignes-commande,
+.detail-commande .actions-commande {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 25px;
+    padding: 25px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.detail-commande section h3 {
+    margin: 0 0 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 19px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* Grille des informations */
+
+.detail-commande .grille-informations-commande {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    margin: 0;
+}
+
+.detail-commande .information-commande {
+    min-width: 0;
+}
+
+.detail-commande .information-commande dt {
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.detail-commande .information-commande dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+/* ==================================================
+   SELECTION DES VERSIONS
+   ================================================== */
+
+.detail-commande .formulaire-version-commande {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px 15px;
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-commande .formulaire-version-commande label {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.detail-commande .formulaire-version-commande select {
+    box-sizing: border-box;
+    grid-column: 1;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #1e293b;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.detail-commande .formulaire-version-commande select:focus {
+    outline: none;
+    border-color: #64748b;
+    box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.15);
+}
+
+.detail-commande .formulaire-version-commande .bouton {
+    grid-column: 2;
+    height: 42px;
+    padding: 10px 20px;
+    white-space: nowrap;
+}
+
+.detail-commande .versions-commande
+.grille-informations-commande {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.detail-commande .versions-commande .message-information {
+    margin-top: 25px;
+}
+
+.detail-commande .versions-commande > .bouton {
+    margin-top: 5px;
+}
+/* ==================================================
+   TABLEAU DES LIGNES DE COMMANDE
+   ================================================== */
+
+.detail-commande .nombre-lignes-commande {
+    margin: 0 0 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.detail-commande .conteneur-table-lignes-commande {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.detail-commande .table-lignes-commande {
+    width: 100%;
+    min-width: 550px;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+}
+
+.detail-commande .table-lignes-commande th {
+    padding: 14px 15px;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.detail-commande .table-lignes-commande td {
+    padding: 15px;
+    color: #1e293b;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.detail-commande .table-lignes-commande td:first-child {
+    min-width: 110px;
+}
+
+.detail-commande .table-lignes-commande td:nth-child(2) {
+    min-width: 140px;
+}
+
+.detail-commande .table-lignes-commande tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.detail-commande .table-lignes-commande
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Lignes présentant une erreur */
+
+.detail-commande .table-lignes-commande
+.ligne-commande-erreur {
+    background-color: #fff7f7;
+}
+
+.detail-commande .table-lignes-commande
+.ligne-commande-erreur:hover {
+    background-color: #fef2f2;
+}
+
+.detail-commande .erreurs-ligne-commande {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #b91c1c;
+}
+
+.detail-commande .erreurs-ligne-commande li {
+    margin-bottom: 4px;
+}
+
+/* Types de demandes */
+
+.detail-commande .type-demande {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.detail-commande .type-standard {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.detail-commande .type-remplacement {
+    background-color: #fff7ed;
+    color: #c2410c;
+}
+
+.detail-commande .type-inconnu {
+    background-color: #f1f5f9;
+    color: #64748b;
+}
+
+/* Disponibilité du stock */
+
+.detail-commande .stock-disponible {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.detail-commande .stock-rupture {
+    color: #b91c1c;
+    font-weight: 600;
+}
+
+.detail-commande .stock-faible {
+    color: #b45309;
+    font-weight: 600;
+}
+/* ==================================================
+   MESSAGES DE LA COMMANDE
+   ================================================== */
+
+.detail-commande .message-information,
+.detail-commande .message-succes,
+.detail-commande .message-erreur {
+    box-sizing: border-box;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    border: 1px solid;
+    border-left-width: 4px;
+    border-radius: 6px;
+}
+
+.detail-commande .message-information {
+    background-color: #eff6ff;
+    color: #1e40af;
+    border-color: #93c5fd;
+    border-left-color: #2563eb;
+}
+
+.detail-commande .message-succes {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border-color: #bbf7d0;
+    border-left-color: #16a34a;
+}
+
+.detail-commande .message-erreur {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+    border-left-color: #dc2626;
+}
+
+.detail-commande .message-erreur ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.detail-commande .message-erreur li {
+    margin-bottom: 4px;
+}
+
+.detail-commande .message-erreur li:last-child {
+    margin-bottom: 0;
+}
+/* ==================================================
+   ACTIONS DE LA COMMANDE
+   ================================================== */
+
+.detail-commande .actions-commande > p {
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.detail-commande .boutons-actions-commande {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.detail-commande .boutons-actions-commande .bouton {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    min-height: 42px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Acceptation */
+
+.detail-commande .bouton-succes {
+    background-color: #15803d;
+    color: #ffffff;
+    border: 1px solid #15803d;
+}
+
+.detail-commande .bouton-succes:not(:disabled):hover {
+    background-color: #166534;
+    border-color: #166534;
+}
+
+/* Refus */
+
+.detail-commande .bouton-danger {
+    background-color: #b91c1c;
+    color: #ffffff;
+    border: 1px solid #b91c1c;
+}
+
+.detail-commande .bouton-danger:not(:disabled):hover {
+    background-color: #991b1b;
+    border-color: #991b1b;
+}
+
+/* Boutons désactivés */
+
+.detail-commande .boutons-actions-commande .bouton:disabled,
+.detail-commande .boutons-actions-commande .bouton:disabled:hover {
+    background-color: #e2e8f0;
+    color: #94a3b8;
+    border-color: #cbd5e1;
+    box-shadow: none;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.detail-commande .actions-commande
+> .message-information:last-child {
+    margin-bottom: 0;
+}/* ==================================================
+   RESPONSIVE - DETAIL DE COMMANDE
+   ================================================== */
+
+/* Tablettes et petits ordinateurs */
+
+@media (max-width: 1200px) {
+
+    .detail-commande .grille-informations-commande {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .detail-commande .informations-commande,
+    .detail-commande .versions-commande,
+    .detail-commande .lignes-commande,
+    .detail-commande .actions-commande {
+        padding: 20px;
+    }
+}
+
+/* Tablettes et smartphones */
+
+@media (max-width: 768px) {
+
+    .detail-commande {
+        margin-top: 20px;
+    }
+
+    .detail-commande .navigation-commande {
+        margin-bottom: 20px;
+    }
+
+    .detail-commande .informations-commande,
+    .detail-commande .versions-commande,
+    .detail-commande .lignes-commande,
+    .detail-commande .actions-commande {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .detail-commande section h3 {
+        font-size: 17px;
+        margin-bottom: 15px;
+        padding-bottom: 12px;
+    }
+
+    .detail-commande .entete-detail-commande h2 {
+        font-size: 24px;
+    }
+
+    .detail-commande .grille-informations-commande {
+        gap: 15px;
+    }
+
+    .detail-commande .information-commande dd {
+        font-size: 14px;
+    }
+
+    .detail-commande .table-lignes-commande {
+        font-size: 13px;
+    }
+
+    .detail-commande .table-lignes-commande th,
+    .detail-commande .table-lignes-commande td {
+        padding: 12px 10px;
+    }
+
+    .detail-commande .message-information,
+    .detail-commande .message-succes,
+    .detail-commande .message-erreur {
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    .detail-commande .boutons-actions-commande .bouton {
+        flex: 1 1 140px;
+    }
+}
+
+/* Petits smartphones */
+
+@media (max-width: 480px) {
+
+    .detail-commande {
+        margin-top: 15px;
+    }
+
+    .detail-commande .informations-commande,
+    .detail-commande .versions-commande,
+    .detail-commande .lignes-commande,
+    .detail-commande .actions-commande {
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+
+    .detail-commande .entete-detail-commande {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .detail-commande .grille-informations-commande,
+    .detail-commande .versions-commande
+    .grille-informations-commande {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .detail-commande .formulaire-version-commande {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+    }
+
+    .detail-commande .formulaire-version-commande label,
+    .detail-commande .formulaire-version-commande select,
+    .detail-commande .formulaire-version-commande .bouton {
+        grid-column: 1;
+    }
+
+    .detail-commande .formulaire-version-commande select {
+        height: 44px;
+        font-size: 16px;
+    }
+
+    .detail-commande .formulaire-version-commande .bouton {
+        width: 100%;
+        height: 44px;
+    }
+
+    .detail-commande .navigation-commande .bouton,
+    .detail-commande .versions-commande > .bouton {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        text-align: center;
+    }
+
+    .detail-commande .boutons-actions-commande {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .detail-commande .boutons-actions-commande .bouton {
+        flex: none;
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .detail-commande .message-information,
+    .detail-commande .message-succes,
+    .detail-commande .message-erreur {
+        padding: 10px 12px;
+        border-left-width: 3px;
+    }
+}
+
