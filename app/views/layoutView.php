@@ -50,8 +50,8 @@
 
         </div>
 
-
     </header>
+
 
     <div class="layout">
 
@@ -59,7 +59,10 @@
         <aside class="sidebar">
 
             <nav>
+
                 <ul>
+
+                    <!-- Navigation commune -->
                     <li>
                         <a href="index.php?page=accueil"
                            class="<?= $page === "accueil" ? "active" : "" ?>">
@@ -67,39 +70,64 @@
                         </a>
                     </li>
 
-                    <li>
-                        <a href="index.php?page=catalogue"
-                           class="<?= $page === "catalogue" ? "active" : "" ?>">
-                            Catalogue
-                        </a>
-                    </li>
+
+                    <!-- Navigation client -->
                     <?php if ($_SESSION["utilisateur"]["role"] === "CLIENT"): ?>
 
                         <li>
+                            <a href="index.php?page=catalogue"
+                               class="<?= $page === "catalogue" ? "active" : "" ?>">
+                                Catalogue
+                            </a>
+                        </li>
+
+                        <li>
                             <a href="index.php?page=panier"
-                            class="<?= $page === "panier" ? "active" : "" ?>">
+                               class="<?= $page === "panier" ? "active" : "" ?>">
                                 Panier
                             </a>
                         </li>
 
-                    <?php endif; ?>
-                    <li>
-                        <a href="index.php?page=commande"
-                           class="<?= $page === "commande" ? "active" : "" ?>">
-                            Mes commandes
-                        </a>
-                    </li>
+                        <li>
+                            <a href="index.php?page=commande"
+                               class="<?= $page === "commande" ? "active" : "" ?>">
+                                Mes commandes
+                            </a>
+                        </li>
 
-                    <li>
-                        <a href="index.php?page=historique"
-                           class="<?= $page === "historique" ? "active" : "" ?>">
-                            Historique
-                        </a>
-                    </li>
+                        <li>
+                            <a href="index.php?page=historique"
+                               class="<?= $page === "historique" ? "active" : "" ?>">
+                                Historique
+                            </a>
+                        </li>
+
+
+                    <!-- Navigation magasinier -->
+                    <?php elseif ($_SESSION["utilisateur"]["role"] === "MAGASINIER"): ?>
+
+                        <li>
+                            <a href="index.php?page=commande"
+                               class="<?= $page === "commande" ? "active" : "" ?>">
+                                Commandes clients
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="index.php?page=stock"
+                               class="<?= $page === "stock" ? "active" : "" ?>">
+                                Gestion du stock
+                            </a>
+                        </li>
+
+                    <?php endif; ?>
+
                 </ul>
+
             </nav>
 
         </aside>
+
 
         <!-- Contenu principal -->
         <main class="content">

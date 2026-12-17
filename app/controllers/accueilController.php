@@ -8,9 +8,19 @@ require_once __DIR__ . "/../models/commandeModel.php";
 
 // Récupération de l'utilisateur connecté
 $utilisateur = $_SESSION["utilisateur"];
+$role = $utilisateur["role"];
 
 
-// Initialisation des variables
+// Vérification du rôle de l'utilisateur
+if (!in_array($role, ["CLIENT", "MAGASINIER"], true)) {
+
+    http_response_code(403);
+    exit("Accès interdit.");
+
+}
+
+
+// Initialisation des variables du tableau de bord client
 $groupe = null;
 $commandesEnCours = [];
 $statistiques = null;
@@ -23,45 +33,82 @@ $peutCreerCommande = false;
 
 $dernieresCommandes = [];
 
-// Récupération des informations du groupe
-if ($utilisateur["id_groupe"] !== null) {
 
-    $idGroupe = (int) $utilisateur["id_groupe"];
-
-    $groupe = rechercherGroupeParId($pdo, $idGroupe);
-
-    if ($groupe !== null) {
-
-        $commandesEnCours = rechercherCommandesEnCours(
-            $pdo,
-            $idGroupe
-        );
-
-        $statistiques = recupererStatistiquesCommandes(
-            $pdo,
-            $idGroupe
-        );
-        $dernieresCommandes = recupererDernieresCommandes(
-            $pdo,
-            $idGroupe
-        );
-
-        // Calcul du nombre de commandes en cours
-        $nombreCommandesEnCours = count($commandesEnCours);
+// Initialisation des variables du tableau de bord magasinier
+$statistiquesGlobales = null;
+$commandesATraiter = [];
+$commandesEnAttenteRetrait = [];
 
 
-        // Calcul du nombre de places disponibles
-        $nombrePlacesDisponibles = max(
-            0,
-            $nombreCommandesMaximum - $nombreCommandesEnCours
-        );
+// Récupération des données du tableau de bord client
+if ($role === "CLIENT") {
+
+    // Récupération des informations du groupe
+    if ($utilisateur["id_groupe"] !== null) {
+
+        $idGroupe = (int) $utilisateur["id_groupe"];
+
+        $groupe = rechercherGroupeParId($pdo, $idGroupe);
+
+        if ($groupe !== null) {
+
+            $commandesEnCours = rechercherCommandesEnCours(
+                $pdo,
+                $idGroupe
+            );
+
+            $statistiques = recupererStatistiquesCommandes(
+                $pdo,
+                $idGroupe
+            );
+
+            $dernieresCommandes = recupererDernieresCommandes(
+                $pdo,
+                $idGroupe
+            );
 
 
-        // Vérification de la possibilité de créer une commande
-        $peutCreerCommande =
-            $nombreCommandesEnCours < $nombreCommandesMaximum;
+            // Calcul du nombre de commandes en cours
+            $nombreCommandesEnCours = count($commandesEnCours);
+
+
+            // Calcul du nombre de places disponibles
+            $nombrePlacesDisponibles = max(
+                0,
+                $nombreCommandesMaximum - $nombreCommandesEnCours
+            );
+
+
+            // Vérification de la possibilité de créer une commande
+            $peutCreerCommande =
+                $nombreCommandesEnCours < $nombreCommandesMaximum;
+
+        }
 
     }
+
+}
+
+
+// Récupération des données du tableau de bord magasinier
+elseif ($role === "MAGASINIER") {
+
+    // Récupération des statistiques globales
+    $statistiquesGlobales = recupererStatistiquesGlobalesCommandes(
+        $pdo
+    );
+
+
+    // Récupération des commandes à traiter
+    $commandesATraiter = recupererCommandesATraiter(
+        $pdo
+    );
+
+
+    // Récupération des commandes en attente de retrait
+    $commandesEnAttenteRetrait = recupererCommandesEnAttenteRetrait(
+        $pdo
+    );
 
 }
 
@@ -95,6 +142,7 @@ $statutsAffichage = [
     ]
 
 ];
+
 
 // Définition de la vue à afficher
 $vue = __DIR__ . "/../views/accueilView.php";
