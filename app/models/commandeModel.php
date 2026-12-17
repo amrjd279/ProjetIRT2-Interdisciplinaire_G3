@@ -2457,3 +2457,321 @@ function refuserPropositionClient(
 ): void {
     traiterPropositionClient($pdo, $idUtilisateur, $idCommande, $idVersionAttendue, false);
 }
+
+/* ==================================================
+   CONFIRMATION DU RETRAIT ET SORTIE DU STOCK
+   ================================================== */
+
+/**
+ * Récupère les réservations de toutes les versions d'une commande.
+ * Le retrait ne doit jamais concerner une version inactive.
+ */
+function recupererReservationsCommandePourRetrait(
+    PDO $pdo,
+    int $idCommande,
+    bool $verrouiller = false
+): array {
+    $sql = "
+        SELECT r.id_reservation, r.id_ligne, r.quantite,
+               r.date_liberation, l.id_version
+        FROM reservations r
+        INNER JOIN lignes_commande l ON l.id_ligne = r.id_ligne
+        INNER JOIN versions_commande v ON v.id_version = l.id_version
+        WHERE v.id_commande = :id_commande
+        ORDER BY r.id_reservation ASC
+    ";
+
+    if ($verrouiller) {
+        $sql .= " FOR UPDATE";
+    }
+
+    $requete = $pdo->prepare($sql);
+    $requete->execute(["id_commande" => $idCommande]);
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * Vérifie que chaque ligne de la version acceptée est intégralement
+ * réservée et qu'aucune réservation n'est déjà libérée ou inactive.
+ *
+ * Retourne les quantités à sortir, regroupées par composant.
+ */
+function verifierReservationsPourRetrait(
+    array $lignes,
+    array $reservations,
+    int $idVersionAttendue
+): array {
+    if (empty($lignes) || empty($reservations)) {
+        throw new DomainException("La commande ne possède pas de réservations valides.");
+    }
+
+    $lignesParId = [];
+    $quantitesReservees = [];
+    $composants = [];
+    $idsReservations = [];
+
+    foreach ($lignes as $ligne) {
+        $idLigne = (int) $ligne["id_ligne"];
+        $quantite = filter_var(
+            $ligne["quantite"],
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1, "max_range" => 2147483647]]
+        );
+        $idComposant = (string) $ligne["id_composant"];
+
+        if ($idLigne <= 0 || isset($lignesParId[$idLigne]) ||
+            $ligne["type_demande"] !== "STANDARD" ||
+            $quantite === false || $idComposant === "") {
+            throw new DomainException("Une ligne de la version acceptée est invalide.");
+        }
+
+        $lignesParId[$idLigne] = $quantite;
+        $quantitesReservees[$idLigne] = 0;
+
+        if (!isset($composants[$idComposant])) {
+            $composants[$idComposant] = [
+                "id_composant" => $idComposant,
+                "reference_composant" => $ligne["reference_composant"],
+                "quantite_a_sortir" => 0
+            ];
+        }
+
+        $composants[$idComposant]["quantite_a_sortir"] += $quantite;
+    }
+
+    foreach ($reservations as $reservation) {
+        $idReservation = (int) $reservation["id_reservation"];
+        $idLigne = (int) $reservation["id_ligne"];
+        $quantite = filter_var(
+            $reservation["quantite"],
+            FILTER_VALIDATE_INT,
+            ["options" => ["min_range" => 1, "max_range" => 2147483647]]
+        );
+
+        if ($idReservation <= 0 || isset($idsReservations[$idReservation]) ||
+            $reservation["date_liberation"] !== null ||
+            (int) $reservation["id_version"] !== $idVersionAttendue ||
+            !isset($lignesParId[$idLigne]) || $quantite === false) {
+            throw new DomainException(
+                "Les réservations ne correspondent pas à la version acceptée ou ont déjà été libérées."
+            );
+        }
+
+        $idsReservations[$idReservation] = true;
+        $quantitesReservees[$idLigne] += $quantite;
+    }
+
+    foreach ($lignesParId as $idLigne => $quantite) {
+        if ($quantitesReservees[$idLigne] !== $quantite) {
+            throw new DomainException(
+                "La quantité réservée d'une ligne ne correspond pas à la quantité acceptée."
+            );
+        }
+    }
+
+    // Ordre stable pour le verrouillage des composants.
+    ksort($composants, SORT_STRING);
+
+    return $composants;
+}
+
+/**
+ * Vérifie le stock physique et le stock réservé avant la sortie.
+ * Ne compare pas au stock disponible : les unités sont déjà réservées.
+ */
+function verifierStocksPourRetrait(
+    PDO $pdo,
+    array $composants,
+    bool $verrouiller = false
+): void {
+    $sql = "
+        SELECT quantite_stock, quantite_reservee
+        FROM composants
+        WHERE id_composant = :id_composant
+    ";
+
+    if ($verrouiller) {
+        $sql .= " FOR UPDATE";
+    }
+
+    ksort($composants, SORT_STRING);
+    $requete = $pdo->prepare($sql);
+
+    foreach ($composants as $composant) {
+        $requete->execute(["id_composant" => $composant["id_composant"]]);
+        $stock = $requete->fetch(PDO::FETCH_ASSOC);
+        $requete->closeCursor();
+
+        if ($stock === false) {
+            throw new DomainException("Un composant de la commande n'existe plus.");
+        }
+
+        $physique = (int) $stock["quantite_stock"];
+        $reserve = (int) $stock["quantite_reservee"];
+        $quantite = $composant["quantite_a_sortir"];
+
+        if ($quantite <= 0 || $reserve < $quantite || $physique < $reserve) {
+            throw new DomainException(
+                "Le stock ou les réservations sont incohérents pour la référence "
+                . $composant["reference_composant"] . "."
+            );
+        }
+    }
+}
+
+/** Déduit des stocks physique et réservé les quantités effectivement retirées. */
+function diminuerStocksPourRetrait(PDO $pdo, string $idComposant, int $quantite): void
+{
+    if ($quantite <= 0) {
+        throw new InvalidArgumentException("La quantité à retirer est invalide.");
+    }
+
+    $requete = $pdo->prepare("
+        UPDATE composants
+        SET quantite_stock = quantite_stock - :quantite_stock,
+            quantite_reservee = quantite_reservee - :quantite_reservee
+        WHERE id_composant = :id_composant
+          AND quantite_stock >= quantite_reservee
+          AND quantite_stock >= :minimum_stock
+          AND quantite_reservee >= :minimum_reserve
+    ");
+
+    $requete->execute([
+        "quantite_stock" => $quantite,
+        "quantite_reservee" => $quantite,
+        "id_composant" => $idComposant,
+        "minimum_stock" => $quantite,
+        "minimum_reserve" => $quantite
+    ]);
+
+    if ($requete->rowCount() !== 1) {
+        throw new DomainException("Impossible de retirer les quantités réservées.");
+    }
+}
+
+/**
+ * Libère les réservations sans les supprimer.
+ * Leur conservation permet de retrouver la version réceptionnée.
+ */
+function libererReservationsPourRetrait(PDO $pdo, array $reservations): void
+{
+    $requete = $pdo->prepare("
+        UPDATE reservations
+        SET date_liberation = CURRENT_TIMESTAMP
+        WHERE id_reservation = :id_reservation
+          AND date_liberation IS NULL
+    ");
+
+    foreach ($reservations as $reservation) {
+        $requete->execute(["id_reservation" => (int) $reservation["id_reservation"]]);
+
+        if ($requete->rowCount() !== 1) {
+            throw new DomainException("Une réservation n'a pas pu être libérée.");
+        }
+    }
+}
+
+/**
+ * Confirme le retrait intégral d'une commande acceptée.
+ * Aucune opération PDF n'est réalisée ici.
+ *
+ * Retourne après validation de la transaction ; toute erreur provoque
+ * l'annulation des écritures de stock, de réservation et de statut.
+ */
+function confirmerRetraitCommande(
+    PDO $pdo,
+    int $idUtilisateur,
+    int $idCommande,
+    int $idVersionAttendue
+): void {
+    if ($idUtilisateur <= 0 || $idCommande <= 0 || $idVersionAttendue <= 0) {
+        throw new InvalidArgumentException("Les identifiants du retrait sont invalides.");
+    }
+
+    if ($pdo->inTransaction()) {
+        throw new LogicException("Une transaction est déjà en cours.");
+    }
+
+    if ((int) $pdo->getAttribute(PDO::ATTR_ERRMODE) !== PDO::ERRMODE_EXCEPTION) {
+        throw new LogicException("Le mode exception PDO est requis pour la transaction.");
+    }
+
+    $pdo->beginTransaction();
+
+    try {
+        verifierMagasinierPourCommande($pdo, $idUtilisateur);
+        $commande = verrouillerCommande($pdo, $idCommande);
+        $idStatutAccepte = rechercherIdStatut($pdo, "ACCEPTEE");
+
+        if ((int) $commande["id_statut"] !== $idStatutAccepte) {
+            throw new DomainException("Cette commande n'est plus en attente de retrait.");
+        }
+
+        // Les réservations identifient la version réellement acceptée.
+        $reservations = recupererReservationsCommandePourRetrait($pdo, $idCommande, true);
+
+        if (empty($reservations) ||
+            (int) $reservations[0]["id_version"] !== $idVersionAttendue) {
+            throw new DomainException("La version à réceptionner n'est pas la version acceptée.");
+        }
+
+        // Les lignes sont relues côté serveur. Les quantités du formulaire
+        // ne sont jamais utilisées pour les mouvements de stock.
+        $lignes = verrouillerLignesVersionCommande($pdo, $idVersionAttendue);
+        $composants = verifierReservationsPourRetrait(
+            $lignes, $reservations, $idVersionAttendue
+        );
+
+        // Vérifier et verrouiller les stocks dans un ordre stable.
+        verifierStocksPourRetrait($pdo, $composants, true);
+
+        // Identifier le statut final avant toute écriture.
+        $idStatutReceptionne = rechercherIdStatut($pdo, "RECEPTIONNEE");
+
+        foreach ($composants as $composant) {
+            diminuerStocksPourRetrait(
+                $pdo,
+                $composant["id_composant"],
+                $composant["quantite_a_sortir"]
+            );
+        }
+
+        libererReservationsPourRetrait($pdo, $reservations);
+
+        // Clôturer la commande et dater sa réception.
+        $requete = $pdo->prepare("
+            UPDATE commandes
+            SET id_statut = :id_statut,
+                date_reception = CURRENT_TIMESTAMP,
+                date_modification = CURRENT_TIMESTAMP
+            WHERE id_commande = :id_commande
+              AND id_statut = :id_statut_initial
+              AND date_reception IS NULL
+        ");
+        $requete->execute([
+            "id_statut" => $idStatutReceptionne,
+            "id_commande" => $idCommande,
+            "id_statut_initial" => $idStatutAccepte
+        ]);
+
+        if ($requete->rowCount() !== 1) {
+            throw new DomainException("La commande a déjà été réceptionnée ou son statut a changé.");
+        }
+
+        enregistrerHistoriqueCommande(
+            $pdo,
+            $idCommande,
+            $idUtilisateur,
+            "RECEPTION_MAGASINIER",
+            "Retrait confirmé par le magasinier."
+        );
+
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
+}

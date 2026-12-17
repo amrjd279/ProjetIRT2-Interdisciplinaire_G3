@@ -524,7 +524,7 @@ $nomCreateur =
         "accepter" => true,
         "modifier" => true,
         "refuser" => true,
-        "confirmer_retrait" => false,
+        "confirmer_retrait" => true,
         "accepter_proposition" => true,
         "refuser_proposition" => true
     ];
@@ -601,10 +601,12 @@ $nomCreateur =
         <?php elseif ($afficherActionRetrait): ?>
             <p>Cette commande est en attente de retrait.</p>
             <div class="boutons-actions-commande">
-                <button type="button" class="bouton bouton-principal"
-                    <?= !$traitementsDisponibles["confirmer_retrait"] ? "disabled" : "" ?>>
-                    Confirmer le retrait
-                </button>
+                <?php if ($traitementsDisponibles["confirmer_retrait"]): ?>
+                    <a class="bouton bouton-principal"
+                        href="index.php?page=commande&amp;id_commande=<?= (int) $commande["id_commande"] ?>&amp;version=<?= (int) $versionConsultee["numero_version"] ?>&amp;action=demander_retrait">
+                        Confirmer le retrait
+                    </a>
+                <?php endif; ?>
             </div>
         <?php else: ?>
             <div class="message-information">

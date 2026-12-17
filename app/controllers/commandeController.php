@@ -61,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $actionPost = $_POST["action"] ?? null;
-    $actionsTraitement = ["confirmer_acceptation", "confirmer_refus"];
+    $actionsTraitement = ["confirmer_acceptation", "confirmer_refus", "confirmer_retrait"];
     $actionsModification = [
         "commencer_modification",
         "enregistrer_remplacement",
@@ -181,6 +181,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         // Après un refus : V1 redevient active. Après acceptation :
         // la version réservée devient active. Aucun numéro imposé dans l'URL.
+        header("Location: " . $urlCommande, true, 303);
+        exit;
+    }
+
+    // Confirmation définitive du retrait par le magasinier.
+    if ($actionPost === "confirmer_retrait") {
+        try {
+            confirmerRetraitCommande($pdo, $idUtilisateur, $idCommande, $idVersionAttendue);
+
+            $_SESSION["message_commande"] =
+                "Le retrait a été confirmé. La commande est réceptionnée.";
+
+        } catch (DomainException $exception) {
+            $_SESSION["erreur_commande"] = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log("[Confirmation retrait] " . $exception->getMessage());
+            $_SESSION["erreur_commande"] =
+                "Une erreur est survenue lors de la confirmation du retrait.";
+        }
+
         header("Location: " . $urlCommande, true, 303);
         exit;
     }
@@ -305,7 +325,8 @@ $actionsMagasinierGET = [
     "demander_acceptation",
     "demander_refus",
     "modifier",
-    "confirmer_modification"
+    "confirmer_modification",
+    "demander_retrait"
 ];
 $actionsClientGET = [
     "demander_acceptation_proposition",
@@ -534,6 +555,43 @@ if (array_key_exists("id_commande", $_GET)) {
         }
 
         $vue = __DIR__ . "/../views/confirmationPropositionView.php";
+        require __DIR__ . "/../views/layoutView.php";
+        return;
+    }
+
+    // Préparation de la confirmation en lecture seule.
+    if ($action === "demander_retrait") {
+        if (!$estVersionActive || !$actionsDisponibles["confirmer_retrait"]) {
+            $_SESSION["erreur_commande"] =
+                "Cette commande ne peut pas être réceptionnée actuellement.";
+
+            header("Location: index.php?page=commande&id_commande=" . $idCommande, true, 303);
+            exit;
+        }
+
+        $erreurRetrait = null;
+
+        try {
+            $reservationsRetrait = recupererReservationsCommandePourRetrait($pdo, $idCommande);
+            // Contrôler aussi les lignes brutes, indépendamment du catalogue.
+            $lignesRetrait = recupererLignesInitialesModification(
+                $pdo, (int) $versionConsultee["id_version"]
+            );
+            $composantsRetrait = verifierReservationsPourRetrait(
+                $lignesRetrait,
+                $reservationsRetrait,
+                (int) $versionConsultee["id_version"]
+            );
+
+            verifierStocksPourRetrait($pdo, $composantsRetrait);
+        } catch (DomainException $exception) {
+            $erreurRetrait = $exception->getMessage();
+        } catch (Throwable $exception) {
+            error_log("[Préparation retrait] " . $exception->getMessage());
+            $erreurRetrait = "Impossible de vérifier les réservations de cette commande.";
+        }
+
+        $vue = __DIR__ . "/../views/confirmationRetraitView.php";
         require __DIR__ . "/../views/layoutView.php";
         return;
     }
