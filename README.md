@@ -42,7 +42,7 @@ Cette réalisation couvre à la fois le développement d'une application web et 
 - **Serveur web :** Linux Debian avec Apache
 - **Infrastructure Microsoft :** Windows Server
 - **Réseau :** configuration de VLAN, adressage IP et switch Alcatel
-- **Modélisation :** MCD, MLD et diagramme de cas d'utilisation
+- **Modélisation :** MCD, MLD, diagramme de cas d'utilisation et séquence
 - **Livrables :** documentation technique, scripts SQL, scripts réseau et bon de commande PDF
 
 ## Fonctionnalités
@@ -88,7 +88,6 @@ ProjetIRT2-Interdisciplinaire_G3/
 │   │   └── PlanLogique.png
 │   └── ...
 └── README.md
-└── README.md 
 
 ```
 
@@ -100,7 +99,7 @@ ProjetIRT2-Interdisciplinaire_G3/
 
 | Rôle | Membre | Responsabilités principales |
 |---|---|---|
-| DEV n°2 | JADDAD Amr | Conception des diagrammes MCD, MLD et du diagramme de cas d'utilisation, participation à la conception de la base de données et aide au développement du code selon l'architecture MVC procédural |
+| DEV n°2 | JADDAD Amr | Conception des diagrammes MCD, MLD, du diagramme de cas d'utilisation et séquence, participation à la conception de la base de données et aide au développement du code selon l'architecture MVC procédural |
 | DEV n°2 | WALLET Olivier | Conception et gestion de la base de données, développement de la majorité des fonctionnalités applicatives en architecture MVC procédural |
 | SECU n°2 | DELMETZ Giuliano | Installation et configuration du serveur Linux, notamment les services web, réseau et sécurisation |
 | SECU n°1 | STEELANDT Bryan | Installation et configuration de Windows Server et configuration du switch Alcatel |
